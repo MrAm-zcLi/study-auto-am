@@ -1,0 +1,34 @@
+{
+  "_schema": "2.0",
+
+  "knowledge_base": {
+    "id": "YOUR_KB_ID",
+    "name": "YOUR_KB_NAME"
+  },
+
+  "push": {
+    "daily_count": 5,
+    "max_per_subject": 2
+  },
+
+  "strategy": {
+    "mode": "mixed",
+    "mixed_config": { "new_ratio": 0.6, "review_ratio": 0.4 },
+    "subject_rotation_config": { "subjects": ["科目1", "科目2", "科目3"], "current_index": 0 },
+    "spaced_repetition_config": { "intervals_days": [1, 2, 4, 7, 15, 30], "max_daily_reviews": 3 }
+  },
+
+  "subject_filters": { "enabled": false, "include": [], "exclude": [] },
+
+  "chapter_filters": { "enabled": false, "include_chapters": [], "include_keywords": [] },
+
+  "mastered_items": { "enabled": true, "items": [] },
+
+  "scope_mode": { "mode": "all", "cumulative_increment": [] },
+
+  "content_preferences": { "prefer_recitation_lists": true, "include_exercises": false },
+
+  "output": { "format": "html", "include_source_file": true },
+
+  "schedule": { "time": "08:00", "timezone": "Asia/Shanghai", "days": ["MON","TUE","WED","THU","FRI","SAT","SUN"] }
+}
