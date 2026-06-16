@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>daydayup — {{日期}} · {{策略}}</title>
+<style>
+/* ============================================================
+   daydayup-am Z 方案 HTML 模板
+   米白底 + 科目分组 + 左侧色条 + 深色公式块 + 对角渐变分组头
+   ============================================================ */
+
+:root {
+  /* 页面/容器色 */
+  --bg-page: #f5f3ed;
+  --bg-card: #ffffff;
+  --bg-placeholder: #fafaf6;
+  --border-card: rgba(0, 0, 0, 0.04);
+  --border-placeholder: #e0dcd0;
+
+  /* 文字色 */
+  --text-primary: #1d1d1f;
+  --text-secondary: #5c5c66;
+  --text-tertiary: #86868b;
+  --text-meta: #a1a1a6;
+
+  /* 公式块（深色） */
+  --code-bg: #1d1d1f;
+  --code-text: #E1F5EE;
+  --code-highlight: #5DCAA5;
+  --code-comment: #78716c;
+
+  /* 阴影 */
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+  --shadow-card-hover: 0 4px 8px rgba(0,0,0,0.06), 0 12px 24px rgba(0,0,0,0.06);
+
+  /* 圆角 */
+  --radius-card: 12px;
+  --radius-header: 10px;
+  --radius-tag: 6px;
+
+  /* 字体 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC",
+               "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-mono: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* 科目配色 — 通过 CSS 变量在每个 .subject-group 上覆盖 */
+.subject-group[data-subject="会计"] {
+  --c-main: #534AB7; --c-soft: #E8E4F8;
+}
+.subject-group[data-subject="审计"] {
+  --c-main: #3D6BB5; --c-soft: #DCE6F4;
+}
+.subject-group[data-subject="财管"] {
+  --c-main: #0F6E56; --c-soft: #D4ECE2;
+}
+.subject-group[data-subject="税法"] {
+  --c-main: #A8511A; --c-soft: #F2DDC8;
+}
+.subject-group[data-subject="经济法"] {
+  --c-main: #B5507A; --c-soft: #F0D9E2;
+}
+.subject-group[data-subject="战略"] {
+  --c-main: #7A5C2E; --c-soft: #E8DCC4;
+}
+.subject-group[data-subject="综合"] {
+  --c-main: #5C5C66; --c-soft: #E5E5EA;
+}
+
+/* ============== Reset ============== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.6;
+  padding: 48px 24px 80px;
+  min-height: 100vh;
+}
+
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+/* ============== 顶部时间戳 ============== */
+.timestamp {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-tertiary);
+  margin-bottom: 32px;
+  text-align: left;
+  letter-spacing: 0.02em;
+}
+
+/* ============== 科目分组 ============== */
+.subject-group {
+  margin-bottom: 40px;
+}
+
+.subject-group:last-child {
+  margin-bottom: 0;
+}
+
+/* Z 方案分组头：白底 + 6px 大色条 + 对角渐变 + 高光条 */
+.subject-header {
+  position: relative;
+  background: #ffffff;
+  border-radius: var(--radius-header);
+  padding: 16px 20px 16px 26px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  min-height: 60px;
+}
+
+/* 6px 大色条（左侧） */
+.subject-header::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 6px;
+  background: var(--c-main);
+}
+
+/* 对角渐变（135° 透明 → 主色 30%） */
+.subject-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0) 0%, var(--c-main) 100%);
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+/* 白色高光条（顶部 1px） */
+.subject-header > .header-shine {
+  position: absolute;
+  top: 0; left: 6px; right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.subject-header > * { position: relative; z-index: 1; }
+
+.subject-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.subject-name {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--c-main);
+  letter-spacing: 0.01em;
+}
+
+.subject-en {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-main);
+  opacity: 0.7;
+  letter-spacing: 0.04em;
+}
+
+.subject-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-main);
+  background: var(--c-soft);
+  padding: 4px 10px;
+  border-radius: var(--radius-tag);
+  font-weight: 500;
+}
+
+/* ============== 复习模式状态条（v3.2.3 新增）==============
+   周日合集顶部显示当前复习模式 + 各科目首轮进度。 */
+.review-status {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 16px 32px;
+  padding: 12px 18px;
+  background: white;
+  border-radius: 8px;
+  border-left: 3px solid var(--c-main);
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.7;
+}
+
+.review-status .mode {
+  font-weight: 600;
+  color: var(--c-main);
+}
+
+.review-status .progress {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.review-status .progress .done {
+  color: #0F6E56;  /* 墨绿 - 已完成 */
+  font-weight: 600;
+}
+
+.review-status .progress .pending {
+  color: var(--text-meta);
+}
+
+/* ============== 复习模式确认段（v3.2.3 新增）==============
+   周日合集底部，对首轮已推完的科目询问是否启用遗忘曲线。 */
+.review-mode-confirm {
+  margin: 24px 32px 32px;
+  padding: 18px 22px;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid var(--border-placeholder);
+}
+
+.review-mode-confirm h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.review-mode-confirm ul {
+  margin: 8px 0;
+  padding-left: 20px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.review-mode-confirm .subject-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-main);
+  margin-right: 6px;
+}
+
+.review-mode-confirm .fallback {
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: #faf8f2;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-meta);
+  font-style: italic;
+}
+
+/* ============== 卡片网格 ============== */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+/* 公式卡自动加宽 */
+.card.formula {
+  grid-column: span 2;
+}
+
+/* 卡片 */
+.card {
+  position: relative;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 140px;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* 左侧 4px 竖色条 */
+.card::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 12px; bottom: 12px;
+  width: 4px;
+  background: var(--c-main);
+  border-radius: 0 2px 2px 0;
+}
+
+/* 卡片顶部 ID */
+.card-id {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-main);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.card-content {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  flex: 1;
+}
+
+.card-content p { margin-bottom: 6px; }
+.card-content p:last-child { margin-bottom: 0; }
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+  padding-top: 8px;
+  border-top: 1px solid var(--border-card);
+}
+
+.card-meta .src {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.review-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--c-main);
+  background: var(--c-soft);
+  padding: 2px 6px;
+  border-radius: var(--radius-tag);
+  margin-left: 6px;
+}
+
+/* ============== 深色公式块 ============== */
+.code-block {
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 14px 18px;
+  border-radius: 8px;
+  overflow-x: auto;
+  position: relative;
+}
+
+.code-block::before {
+  content: "$";
+  color: var(--c-main);
+  font-weight: 700;
+  margin-right: 8px;
+  user-select: none;
+}
+
+.code-block .hl {
+  color: var(--code-highlight);
+  font-weight: 500;
+}
+
+.code-block .comment {
+  color: var(--code-comment);
+  font-style: italic;
+  font-size: 12px;
+}
+
+/* ============== 公式四件套（v3.2.1 新增）==============
+   用于卡片里"含英文符号公式"的内容。
+   四段式：中文公式（淡色块）+ 英文公式（深色代码块）
+        + 变量释义（独立表格）+ 数字例（深色代码块）。
+   所有 7 个科目都强制使用，不限于财管。 */
+.formula-block {
+  margin: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ① 中文公式（人话版）— 科目淡色铺底 + 左侧色条 */
+.formula-zh {
+  background: var(--c-soft);
+  border-left: 3px solid var(--c-main);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.8;
+}
+
+.formula-zh .zh-name {
+  font-weight: 600;
+  color: var(--c-main);
+  margin-right: 6px;
+}
+
+/* ③ 变量释义（独立表格）— 浅色铺底 + 等宽 */
+.formula-vars {
+  background: #faf8f2;
+  border: 1px solid var(--border-placeholder);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
+.formula-vars .var-row {
+  display: flex;
+  gap: 14px;
+  padding: 1px 0;
+  align-items: baseline;
+}
+
+.formula-vars .var-sym {
+  color: var(--c-main);
+  font-weight: 600;
+  min-width: 32px;
+  flex-shrink: 0;
+}
+
+.formula-vars .var-desc {
+  flex: 1;
+}
+
+/* ④ 数字例（深色终端感）— 复用深色块视觉，加结果高亮 */
+.formula-example {
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.8;
+  padding: 12px 18px;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.formula-example::before {
+  content: "$";
+  color: var(--c-main);
+  font-weight: 700;
+  margin-right: 8px;
+  user-select: none;
+}
+
+.formula-example .step {
+  color: #a8a29e;
+  margin-left: 1em;
+}
+
+.formula-example .result {
+  color: var(--code-highlight);
+  font-weight: 600;
+}
+
+/* ============== 卡片底部反馈段 ============== */
+.card-footer {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-placeholder);
+  font-size: 12px;
+  color: var(--text-tertiary);
+  line-height: 1.6;
+}
+
+/* ============== 周日反馈段（外置，仅周日追加） ============== */
+.weekly-feedback {
+  margin-top: 48px;
+  padding: 28px 32px;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-card);
+}
+
+.weekly-feedback h3 {
+  font-size: 16px;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+
+.weekly-feedback pre {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-page);
+  padding: 12px 14px;
+  border-radius: 8px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+
+/* ============== 周日合集专属：复习卡片管理 ============== */
+.cleanup-reminder {
+  margin-top: 32px;
+  padding: 20px 24px;
+  background: #fbf3e8;
+  border-left: 4px solid #C28A3C;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.cleanup-reminder .title {
+  font-weight: 600;
+  color: #8A5A1F;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.cleanup-reminder ul {
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 8px 0;
+}
+
+.cleanup-reminder li {
+  padding: 2px 0;
+}
+
+.cleanup-reminder .note {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  font-style: italic;
+}
+
+/* ============== 元数据头（合集卡片用） ============== */
+.subtopic-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-card);
+}
+
+.subtopic-meta span + span::before {
+  content: " | ";
+  color: var(--text-meta);
+  margin: 0 4px;
+}
+
+/* ============== 响应式 ============== */
+@media (max-width: 900px) {
+  .card-grid { grid-template-columns: repeat(2, 1fr); }
+  .card.formula { grid-column: span 2; }
+}
+@media (max-width: 600px) {
+  body { padding: 24px 16px 60px; }
+  .card-grid { grid-template-columns: 1fr; }
+  .card.formula { grid-column: span 1; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ============== 顶部时间戳（必出） ============== -->
+  <div class="timestamp">
+    [{{YYYY-MM-DD HH:MM:SS}}] · day-{{N}} · {{策略}} · {{卡片数}} cards
+  </div>
+
+  <!-- ============== 科目分组（每科目一个 section） ============== -->
+  <section class="subject-group" data-subject="{{科目}}">
+    <div class="subject-header">
+      <span class="header-shine"></span>
+      <div class="subject-title">
+        <span class="subject-name">{{科目中文}}</span>
+        <span class="subject-en">{{Accounting/Auditing/...}}</span>
+      </div>
+      <span class="subject-count">{{N}} cards</span>
+    </div>
+
+    <div class="card-grid">
+      <!-- 卡片示例（普通） -->
+      <div class="card">
+        <div class="card-id">> {{当日序号}} · {{子主题ID}}</div>
+        <div class="card-title">{{子点标题}} <span class="review-badge">第N次复习</span></div>
+        <div class="card-content">
+          <p>{{子点内容}}</p>
+        </div>
+        <div class="card-meta">
+          <span class="src">src: {{来源文件}}</span>
+        </div>
+        <div class="card-footer">
+          📌 复习反馈：回到 WorkBuddy 对话框，告诉我哪几条「熟了」或「不熟」，
+          例如「1 熟了」「3、5 不熟」。我会记录到子点状态，下次按遗忘曲线复习。
+        </div>
+      </div>
+
+      <!-- 卡片示例（公式型 — 自动 span 2，必须四件套齐全） -->
+      <div class="card formula">
+        <div class="card-id">> {{当日序号}} · {{子主题ID}}</div>
+        <div class="card-title">{{子点标题}}</div>
+        <div class="card-content">
+          <p>{{子点简述}}</p>
+          <div class="formula-block">
+            <!-- ① 中文公式 -->
+            <div class="formula-zh">
+              <span class="zh-name">{{中文公式名}}</span>= {{公式的人话版表述}}
+            </div>
+            <!-- ② 英文符号公式（深色代码块） -->
+            <div class="code-block">
+<span class="hl">{{英文公式}}</span>
+            </div>
+            <!-- ③ 变量释义（独立表格） -->
+            <div class="formula-vars">
+              <div class="var-row"><span class="var-sym">{{符号1}}</span><span class="var-desc">= {{中文含义}}</span></div>
+              <div class="var-row"><span class="var-sym">{{符号2}}</span><span class="var-desc">= {{中文含义}}</span></div>
+              <div class="var-row"><span class="var-sym">{{符号3}}</span><span class="var-desc">= {{中文含义}}</span></div>
+            </div>
+            <!-- ④ 数字例（深色终端） -->
+            <div class="formula-example">
+              # 数字例：{{变量赋值}}<br>
+              {{英文公式代入}}<br>
+              <span class="step">= {{中间步骤}}</span><br>
+              <span class="step">=</span> <span class="result">{{最终结果}}</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-meta">
+          <span class="src">src: {{来源文件}}</span>
+        </div>
+        <div class="card-footer">
+          📌 复习反馈：回到 WorkBuddy 对话框，告诉我哪几条「熟了」或「不熟」，
+          例如「1 熟了」「3、5 不熟」。我会记录到子点状态，下次按遗忘曲线复习。
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============== 重复更多 .subject-group 段（每个科目一组） ============== -->
+
+
+  <!-- ============== 周日合集专属段：复习模式状态条（v3.2.3 新增）============== -->
+  <div class="review-status">
+    <div class="mode">📊 复习模式：<b>首轮节奏</b>（默认）</div>
+    <div class="progress">
+      首轮进度：会计 15/15 <span class="done">✓</span> / 审计 8/20 <span class="pending">(40%)</span> / 财管 12/12 <span class="done">✓</span> / 税法 5/18 <span class="pending">(28%)</span> / 经济法 3/15 <span class="pending">(20%)</span> / 战略 14/14 <span class="done">✓</span>
+    </div>
+  </div>
+
+  <!-- ============== 周日合集专属段：本周反馈清单（仅周日推送时出现） ============== -->
+  <div class="weekly-feedback">
+    <h3>📋 本周（{{M/D}}-{{M/D}}）已推送的子点清单</h3>
+    <pre>{{按 cluster 分组的清单数据}}</pre>
+    <h3 style="margin-top: 20px;">📊 本周推了 X 条，节奏怎样？</h3>
+    <pre>{{A/B/C/D/E 选项}}</pre>
+  </div>
+
+
+  <!-- ============== 周日合集专属段：复习模式确认（v3.2.3 新增）============== -->
+  <div class="review-mode-confirm">
+    <h3>📌 复习模式确认（首轮已推完的科目）</h3>
+    <p>以下科目首轮已推完，可选择复习模式：</p>
+    <ul>
+      <li>
+        <span class="subject-name">会计</span>（15/15, 2026-06-09 完成）
+        <ul>
+          <li>回复 "<b>会计 启用遗忘曲线</b>" → review_mode.per_subject_mode["会计"] = "forgetting_curve"</li>
+          <li>回复 "<b>会计 继续首轮</b>" → 保持 first_round</li>
+          <li>回复 "<b>会计 自定义 7-30-60</b>" → 自定义间隔</li>
+        </ul>
+      </li>
+      <li>
+        <span class="subject-name">财管</span>（12/12, 2026-06-11 完成）... 同上
+      </li>
+    </ul>
+    <div class="fallback">不回复 → 默认继续首轮节奏（保持 review_mode = first_round）</div>
+  </div>
+
+
+  <!-- ============== 周日合集专属段：复习卡片管理（仅合集卡片底部出现） ============== -->
+  <div class="cleanup-reminder">
+    <div class="title">📦 复习卡片管理</div>
+    以下文件夹已存在 7 天以上，可考虑归档或清理：
+    <ul>
+      <li>📁 2026-06-08_会计\</li>
+      <li>📁 2026-06-09_财管+审计\</li>
+    </ul>
+    <div class="note">（不会自动删除，由你手动处理）</div>
+  </div>
+
+</div>
+</body>
+</html>
