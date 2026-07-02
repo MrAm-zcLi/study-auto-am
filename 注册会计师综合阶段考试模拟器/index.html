@@ -1,0 +1,2781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>注册会计师综合阶段考试模拟器</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary-blue: #1E6FED;
+  --primary-blue-dark: #1557c0;
+  --primary-blue-light: #4A90E2;
+  --header-blue: #2B7DE7;
+  --header-blue-gradient: linear-gradient(90deg, #1E6FED 0%, #2B7DE7 50%, #1E6FED 100%);
+  --border-gray: #d9d9d9;
+  --border-light: #e8e8e8;
+  --bg-gray: #f5f5f5;
+  --bg-light: #fafafa;
+  --text-primary: #333;
+  --text-secondary: #666;
+  --text-muted: #999;
+  --completed-green: #52c41a;
+  --partial-green: #73d13d;
+  --warning-orange: #faad14;
+  --current-blue: #1E6FED;
+  --white: #ffffff;
+}
+html, body {
+  height: 100%;
+  font-family: "Microsoft YaHei", "微软雅黑", "SimSun", "宋体", Arial, sans-serif;
+  font-size: 13px;
+  color: var(--text-primary);
+  background: var(--bg-gray);
+  overflow: hidden;
+}
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 125vh;
+  width: 125vw;
+  flex-shrink: 0;
+  zoom: 0.8;
+  -moz-transform: scale(0.8);
+  -moz-transform-origin: center center;
+}
+/* 顶部导航栏 */
+.header {
+  background: var(--header-blue-gradient);
+  color: white;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  z-index: 100;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-btn {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.2s;
+}
+.header-btn:hover {
+  background: rgba(255,255,255,0.25);
+}
+.timer-box {
+  background: rgba(255,255,255,0.2);
+  padding: 4px 14px;
+  border-radius: 3px;
+  font-family: "Consolas", monospace;
+  font-size: 15px;
+  font-weight: bold;
+  min-width: 110px;
+  text-align: center;
+}
+.timer-box.warning {
+  background: #ff4d4f;
+  animation: pulse 1s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+.progress-text {
+  font-size: 13px;
+  opacity: 0.95;
+}
+.seat-number {
+  background: rgba(255,255,255,0.2);
+  border-radius: 3px;
+  padding: 4px 10px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.seat-number .num {
+  background: white;
+  color: var(--primary-blue);
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 12px;
+}
+/* 主内容区 */
+.main-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+/* 左侧边栏 */
+.left-sidebar {
+  width: 280px;
+  background: white;
+  border-right: 1px solid var(--border-gray);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: width 0.3s, margin 0.3s;
+}
+/* 左侧区域收起状态 */
+.left-sidebar.collapsed {
+  width: 0;
+  overflow: hidden;
+  border-right: none;
+}
+.left-sidebar.collapsed + .sidebar-toggle {
+  left: 0;
+}
+.left-sidebar.collapsed + .sidebar-toggle span {
+  transform: rotate(180deg);
+}
+.sidebar-toggle {
+  position: absolute;
+  left: 280px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 80px;
+  background: var(--primary-blue);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 0 4px 4px 0;
+  z-index: 50;
+  font-size: 12px;
+  transition: left 0.3s;
+}
+/* 考生信息 */
+.student-info {
+  padding: 10px;
+  border-bottom: 1px solid var(--border-light);
+}
+.info-card {
+  border: 1px dashed var(--border-gray);
+  border-radius: 4px;
+  padding: 10px;
+  position: relative;
+  transition: all 0.3s;
+}
+.info-card .collapse-btn {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 14px;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  transition: all 0.2s;
+  z-index: 2;
+}
+.info-card .collapse-btn:hover {
+  background: #f0f0f0;
+  color: var(--text-secondary);
+}
+.info-card.collapsed .avatar,
+.info-card.collapsed #studentInfoContent {
+  display: none;
+}
+.avatar {
+  width: 56px;
+  height: 66px;
+  background: #e8f0fe;
+  border-radius: 4px;
+  margin: 0 auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-blue-light);
+  font-size: 30px;
+}
+.info-item {
+  display: flex;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.info-item .label {
+  color: var(--text-secondary);
+  width: 56px;
+  flex-shrink: 0;
+}
+.info-item .value {
+  color: var(--text-primary);
+  flex: 1;
+  word-break: break-all;
+}
+/* 题号导航 */
+.question-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+}
+.nav-section-title {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  padding-left: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+.nav-section-title .arrow {
+  font-size: 10px;
+  transition: transform 0.2s;
+}
+.nav-section-title.collapsed .arrow {
+  transform: rotate(-90deg);
+}
+.question-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.q-btn {
+  aspect-ratio: 1;
+  border: 1px solid var(--border-gray);
+  border-radius: 3px;
+  background: white;
+  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  position: relative;
+}
+.q-btn:hover {
+  border-color: var(--primary-blue);
+  color: var(--primary-blue);
+}
+.q-btn.current {
+  background: var(--primary-blue);
+  color: white;
+  border-color: var(--primary-blue);
+}
+.q-btn.completed {
+  background: var(--completed-green);
+  color: white;
+  border-color: var(--completed-green);
+}
+.q-btn.partial {
+  background: var(--partial-green);
+  color: white;
+  border-color: var(--partial-green);
+}
+.q-btn.marked::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-top: 8px solid #faad14;
+  border-left: 8px solid transparent;
+}
+.q-btn.current.marked::after {
+  border-top-color: white;
+}
+/* 图例 */
+.legend {
+  border-top: 1px solid var(--border-light);
+  padding: 10px 12px;
+  margin-top: auto;
+  font-size: 11px;
+}
+.legend-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  justify-content: flex-start;
+}
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.legend-box {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--border-gray);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.legend-box.current {
+  background: var(--current-blue);
+  border-color: var(--current-blue);
+}
+.legend-box.uncompleted {
+  background: white;
+}
+.legend-box.partial {
+  background: var(--partial-green);
+  border-color: var(--partial-green);
+}
+.legend-box.completed {
+  background: var(--completed-green);
+  border-color: var(--completed-green);
+}
+.legend-box.marked {
+  position: relative;
+  background: white;
+}
+.legend-box.marked::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-top: 7px solid #faad14;
+  border-left: 7px solid transparent;
+}
+/* 交卷按钮 */
+.submit-btn-container {
+  padding: 12px;
+  border-top: 1px solid var(--border-light);
+}
+.submit-btn {
+  width: 100%;
+  padding: 10px;
+  background: var(--primary-blue);
+  color: white;
+  border: none;
+  border-radius: 3px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.submit-btn:hover {
+  background: var(--primary-blue-dark);
+}
+/* 主答题区 */
+.exam-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-gray);
+}
+.exam-content {
+  flex: 1;
+  overflow: hidden;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.exam-scroll {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+/* 题目面板布局（可拖拽调整） */
+.question-panels {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+.panel-top {
+  flex: 0 0 45%;
+  min-height: 140px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-right: 4px;
+}
+.panel-top .material-header {
+  flex-shrink: 0;
+  margin-bottom: 6px;
+}
+.panel-top .background-box {
+  flex-shrink: 0;
+  margin-bottom: 6px;
+}
+.panel-top .background-content {
+  min-height: auto;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.panel-top .material-tabs {
+  flex-shrink: 0;
+  border-bottom: none;
+  background: transparent;
+  padding: 0;
+  margin-bottom: 6px;
+}
+.panel-top .material-detail-box {
+  flex-shrink: 0;
+  margin-bottom: 6px;
+}
+.panel-bottom {
+  flex: 1;
+  min-height: 200px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-right: 4px;
+}
+.panel-bottom .section-box:first-child {
+  flex-shrink: 0;
+  margin-bottom: 10px;
+}
+.panel-bottom .section-box:first-child .section-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.panel-bottom .section-box:first-child .tabs-bar {
+  position: sticky;
+  top: 35px;
+  z-index: 9;
+}
+.resizer {
+  height: 8px;
+  background: var(--bg-gray);
+  cursor: row-resize;
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+.resizer:hover,
+.resizer.active {
+  background: var(--primary-blue-light);
+}
+.resizer::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 4px;
+  background: #ccc;
+  border-radius: 2px;
+}
+.resizer:hover::before,
+.resizer.active::before {
+  background: var(--primary-blue);
+}
+/* 试卷标题 */
+.paper-header {
+  background: white;
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  padding: 8px 14px;
+  margin-bottom: 10px;
+}
+.paper-title {
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+.paper-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+/* 资料区/试题区通用 */
+.section-box {
+  background: white;
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--bg-light);
+  border-bottom: 1px solid var(--border-light);
+}
+.section-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.zoom-btn {
+  background: white;
+  border: 1px solid var(--border-gray);
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.zoom-btn:hover {
+  color: var(--primary-blue);
+  border-color: var(--primary-blue);
+}
+/* Tab栏 */
+.tabs-bar {
+  display: flex;
+  border-bottom: 1px solid var(--border-light);
+  padding: 0 10px;
+  background: white;
+  flex-wrap: wrap;
+}
+.tab-item {
+  padding: 7px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+  position: relative;
+}
+.tab-item:hover {
+  color: var(--primary-blue);
+}
+.tab-item.active {
+  color: var(--primary-blue);
+  border-bottom-color: var(--primary-blue);
+  font-weight: 500;
+}
+.tab-item:first-child {
+  margin-left: 0;
+}
+/* 内容区 */
+.tab-content {
+  padding: 12px 16px;
+  line-height: 1.8;
+  font-size: 13.5px;
+  color: var(--text-primary);
+  min-height: 80px;
+}
+.tab-content p {
+  margin-bottom: 8px;
+  text-indent: 2em;
+}
+.tab-content .material-num {
+  font-weight: bold;
+  color: var(--primary-blue);
+  margin-right: 6px;
+}
+.material-tabs .tab-item {
+  padding: 4px 10px;
+  border: 1px solid var(--border-light);
+  border-radius: 3px 3px 0 0;
+  margin-right: 2px;
+  margin-top: 4px;
+  background: white;
+  font-size: 12.5px;
+  border-bottom: none;
+  position: relative;
+  top: 1px;
+}
+.material-tabs .tab-item.active {
+  background: var(--primary-blue);
+  color: white;
+  border-color: var(--primary-blue);
+  font-weight: 500;
+}
+.material-tabs .tab-item:first-child.active {
+  background: var(--primary-blue);
+  color: white;
+}
+/* 作答区 */
+.answer-section {
+  background: white;
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.question-text {
+  padding: 10px 14px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg-light);
+}
+/* 富文本编辑器工具栏 */
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border-light);
+  background: #f9f9f9;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.tool-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--text-secondary);
+  transition: all 0.15s;
+}
+.tool-btn:hover {
+  background: #e8e8e8;
+  color: var(--text-primary);
+}
+.tool-btn.active {
+  background: #d6e4ff;
+  color: var(--primary-blue);
+}
+.tool-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-light);
+  margin: 0 4px;
+}
+.select-wrapper {
+  position: relative;
+}
+.select-wrapper select {
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border-gray);
+  border-radius: 3px;
+  font-size: 12px;
+  background: white;
+  cursor: pointer;
+  outline: none;
+}
+.word-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding-right: 8px;
+}
+/* 编辑区 */
+.editor-area {
+  min-height: 180px;
+  max-height: 350px;
+  overflow-y: auto;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.8;
+  outline: none;
+}
+.editor-area:focus {
+  background: #fcfcfc;
+}
+.editor-area:empty::before {
+  content: "请在此处输入答案...";
+  color: var(--text-muted);
+}
+/* 底部操作栏 */
+.bottom-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  background: white;
+  border-top: 1px solid var(--border-light);
+  flex-shrink: 0;
+}
+.bottom-left {
+  display: flex;
+  gap: 10px;
+}
+.bottom-right {
+  display: flex;
+  gap: 10px;
+}
+.calc-btn {
+  padding: 6px 20px;
+  background: white;
+  border: 1px solid var(--primary-blue);
+  color: var(--primary-blue);
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.calc-btn:hover {
+  background: #e6f0ff;
+}
+.nav-btn {
+  padding: 6px 20px;
+  background: var(--primary-blue);
+  color: white;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nav-btn:hover {
+  background: var(--primary-blue-dark);
+}
+.nav-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+/* 弹窗遮罩 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.modal-overlay.show {
+  display: flex;
+}
+.modal-box {
+  background: white;
+  border-radius: 6px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  overflow: hidden;
+  min-width: 320px;
+  max-width: 90vw;
+}
+.modal-header {
+  background: var(--primary-blue);
+  color: white;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: move;
+}
+.modal-close {
+  cursor: pointer;
+  font-size: 18px;
+  opacity: 0.9;
+  line-height: 1;
+}
+.modal-close:hover {
+  opacity: 1;
+}
+.modal-body {
+  padding: 16px;
+}
+.modal-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.modal-btn {
+  padding: 6px 18px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 13px;
+  border: none;
+  transition: all 0.2s;
+}
+.modal-btn.primary {
+  background: var(--primary-blue);
+  color: white;
+}
+.modal-btn.primary:hover {
+  background: var(--primary-blue-dark);
+}
+.modal-btn.default {
+  background: white;
+  border: 1px solid var(--border-gray);
+  color: var(--text-primary);
+}
+.modal-btn.default:hover {
+  border-color: var(--primary-blue);
+  color: var(--primary-blue);
+}
+/* 计算器 */
+.calculator {
+  width: 240px;
+}
+.calc-display {
+  background: #1a1a2e;
+  color: #00ff88;
+  text-align: right;
+  padding: 16px;
+  font-size: 24px;
+  font-family: "Consolas", monospace;
+  min-height: 56px;
+  word-break: break-all;
+  line-height: 1.2;
+}
+.calc-display .prev {
+  font-size: 12px;
+  color: #888;
+  min-height: 16px;
+}
+.calc-keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: #d9d9d9;
+  padding: 1px;
+}
+.calc-key {
+  background: #f5f5f5;
+  border: none;
+  padding: 14px 0;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.1s;
+  font-family: "Consolas", monospace;
+}
+.calc-key:hover {
+  background: #e8e8e8;
+}
+.calc-key:active {
+  background: #d9d9d9;
+}
+.calc-key.op {
+  background: #e8f0fe;
+  color: var(--primary-blue);
+  font-weight: bold;
+}
+.calc-key.op:hover {
+  background: #d6e4ff;
+}
+.calc-key.equals {
+  background: var(--primary-blue);
+  color: white;
+}
+.calc-key.equals:hover {
+  background: var(--primary-blue-dark);
+}
+.calc-key.clear {
+  background: #fff1f0;
+  color: #ff4d4f;
+}
+.calc-key.clear:hover {
+  background: #ffccc7;
+}
+.calc-key.wide {
+  grid-column: span 2;
+}
+/* 确认弹窗 */
+.confirm-content {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.confirm-content .stats {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--bg-light);
+  border-radius: 4px;
+  display: flex;
+  gap: 20px;
+  font-size: 13px;
+}
+.confirm-content .stats-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.confirm-content .stats-num {
+  font-size: 20px;
+  font-weight: bold;
+}
+.stats-num.completed { color: var(--completed-green); }
+.stats-num.uncompleted { color: #ff4d4f; }
+.stats-num.partial { color: var(--partial-green); }
+/* Toast提示 */
+.toast {
+  position: fixed;
+  bottom: 80px;
+  right: 30px;
+  background: rgba(0,0,0,0.75);
+  color: white;
+  padding: 10px 18px;
+  border-radius: 4px;
+  font-size: 13px;
+  z-index: 2000;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s;
+  pointer-events: none;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* 字体缩放类 */
+.font-large .tab-content,
+.font-large .question-text,
+.font-large .editor-area {
+  font-size: 16px;
+}
+.font-xlarge .tab-content,
+.font-xlarge .question-text,
+.font-xlarge .editor-area {
+  font-size: 18px;
+}
+/* 响应式 */
+@media (max-width: 1200px) {
+  .left-sidebar { width: 240px; }
+  .sidebar-toggle { left: 240px; }
+}
+@media (max-width: 900px) {
+  .left-sidebar {
+    position: absolute;
+    left: 0;
+    top: 48px;
+    bottom: 0;
+    z-index: 80;
+    box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+  }
+  .left-sidebar.show {
+    transform: translateX(0);
+  }
+  .sidebar-toggle { left: 0; }
+  .header-left { font-size: 14px; }
+}
+@media (max-width: 600px) {
+  .header { padding: 0 10px; }
+  .header-right .progress-text { display: none; }
+  .exam-content { padding: 10px; }
+  .tabs-bar { padding: 0 6px; }
+  .tab-item { padding: 6px 10px; font-size: 12px; }
+  .bottom-bar { padding: 8px 10px; }
+  .calc-btn, .nav-btn { padding: 5px 12px; font-size: 12px; }
+}
+/* 资料区和答题区可滚动 */
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+/* 资料区表格样式 */
+.tab-content table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  margin: 8px 0;
+}
+.tab-content table td,
+.tab-content table th {
+  border: 1px solid #d9d9d9;
+  padding: 4px 8px;
+  text-align: center;
+  line-height: 1.6;
+}
+.tab-content table th {
+  background: #f5f5f5;
+  font-weight: bold;
+}
+/* 导入选项布局 */
+.import-options {
+  display: flex;
+  gap: 16px;
+}
+.import-option {
+  flex: 1;
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  padding: 16px;
+  text-align: center;
+  transition: border-color 0.2s;
+}
+.import-option:hover {
+  border-color: var(--primary-blue-light);
+}
+.import-option-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.import-option-icon {
+  font-size: 28px;
+}
+.import-option-title {
+  font-size: 15px;
+  font-weight: 500;
+}
+.import-option-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+.import-option-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.import-option-actions .modal-btn {
+  width: 100%;
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <!-- 顶部导航栏 -->
+  <header class="header">
+    <div class="header-left">
+      <span>注册会计师综合阶段考试模拟器</span>
+    </div>
+    <div class="header-right">
+      <button class="header-btn" id="fontBtn" title="字体大小">
+        <span>A</span><span style="font-size:10px;">字体</span>
+      </button>
+      <span class="progress-text" id="progressText">已完成0/0题</span>
+      <div class="timer-box" id="timerBox">剩余：00:00:00</div>
+      <button class="header-btn" id="lockBtn" title="暂离锁屏">
+        <span>⏸</span> 暂离锁屏
+      </button>
+      <div class="seat-number">
+        <span>座位号</span>
+        <span class="num">1</span>
+      </div>
+      <button class="header-btn" id="importBtn" title="导入题库">
+        <span>📂</span> 导入
+      </button>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <div class="main-content">
+    <!-- 左侧边栏 -->
+    <aside class="left-sidebar" id="leftSidebar">
+      <!-- 考生信息 -->
+      <div class="student-info">
+        <div class="info-card" id="infoCard">
+          <span class="collapse-btn" id="collapseInfo">︿</span>
+          <div class="avatar">
+            <span>👤</span>
+          </div>
+          <div id="studentInfoContent">
+            <div class="info-item">
+              <span class="label">姓　名：</span>
+              <span class="value" id="studentName">演示</span>
+            </div>
+            <div class="info-item">
+              <span class="label">性　别：</span>
+              <span class="value" id="studentGender">男</span>
+            </div>
+            <div class="info-item">
+              <span class="label">准考证号：</span>
+              <span class="value" id="studentTicket">7234</span>
+            </div>
+            <div class="info-item">
+              <span class="label">证件号码：</span>
+              <span class="value" id="studentId">31010020001007234</span>
+            </div>
+            <div class="info-item">
+              <span class="label">考试科目：</span>
+              <span class="value" id="studentSubject">职业能力综合测试（试卷一）</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 题号导航 -->
+      <div class="question-nav" id="questionNav">
+        <div class="nav-section-title" id="navSectionToggle">
+          <span class="arrow">﹀</span>
+          <span id="navSectionName">职业能力综合测试（试卷一）</span>
+        </div>
+        <div class="question-grid" id="questionGrid">
+        </div>
+      </div>
+
+      <!-- 图例 -->
+      <div class="legend">
+        <div class="legend-rows">
+          <div class="legend-row">
+            <div class="legend-box current"></div>
+            <span>当前</span>
+          </div>
+          <div class="legend-row">
+            <div class="legend-box uncompleted"></div>
+            <span>未完成</span>
+          </div>
+          <div class="legend-row">
+            <div class="legend-box partial"></div>
+            <span>部分完成</span>
+          </div>
+          <div class="legend-row">
+            <div class="legend-box completed"></div>
+            <span>已完成</span>
+          </div>
+          <div class="legend-row">
+            <div class="legend-box marked"></div>
+            <span>标记</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 交卷按钮 -->
+      <div class="submit-btn-container">
+        <button class="submit-btn" id="submitExamBtn">交卷</button>
+      </div>
+    </aside>
+
+    <!-- 侧边栏切换按钮 -->
+    <div class="sidebar-toggle" id="sidebarToggle">
+      <span>‹</span>
+    </div>
+
+    <!-- 主答题区 -->
+    <main class="exam-area">
+      <div class="exam-content" id="examContent">
+        <!-- 试卷标题 -->
+        <div class="paper-header">
+          <div class="paper-title" id="paperTitle">职业能力综合测试（试卷一）</div>
+          <div class="paper-desc" id="paperDesc">本试卷共50分。</div>
+        </div>
+
+        <div class="question-panels" id="questionPanels">
+          <!-- 资料区（上半部分，可调节高度） -->
+          <div class="panel-top" id="panelTop">
+            <!-- 资料区标题栏 -->
+            <div class="section-header material-header">
+              <span class="section-title">资料区</span>
+              <button class="zoom-btn" data-zoom="material">
+                <span>↔</span> 放大
+              </button>
+            </div>
+            <!-- 总背景资料（白色大框） -->
+            <div class="section-box background-box">
+              <div class="tab-content background-content" id="backgroundContent">
+              </div>
+            </div>
+            <!-- 资料Tab -->
+            <div class="tabs-bar material-tabs" id="materialTabs">
+            </div>
+            <!-- 当前资料内容 -->
+            <div class="section-box material-detail-box">
+              <div class="tab-content material-content" id="materialContent">
+              </div>
+            </div>
+          </div>
+
+          <!-- 拖拽分割条 -->
+          <div class="resizer" id="resizer" title="拖拽调整高度"></div>
+
+          <!-- 下半部分（试题+作答区） -->
+          <div class="panel-bottom" id="panelBottom">
+            <!-- 试题区 -->
+            <div class="section-box">
+              <div class="section-header">
+                <span class="section-title">试题区</span>
+                <button class="zoom-btn" data-zoom="requirement">
+                  <span>↔</span> 放大
+                </button>
+              </div>
+              <div class="tabs-bar" id="requirementTabs">
+              </div>
+              <div class="question-text" id="requirementContent">
+              </div>
+            </div>
+
+            <!-- 作答区 -->
+            <div class="answer-section">
+              <div class="editor-toolbar">
+                <button class="tool-btn" data-cmd="bold" title="加粗"><b>B</b></button>
+                <button class="tool-btn" data-cmd="italic" title="斜体"><i>I</i></button>
+                <button class="tool-btn" data-cmd="underline" title="下划线"><u>U</u></button>
+                <div class="tool-divider"></div>
+                <div class="select-wrapper">
+                  <select id="fontSizeSelect" title="字号">
+                    <option value="1">小</option>
+                    <option value="3" selected>中</option>
+                    <option value="5">大</option>
+                    <option value="7">特大</option>
+                  </select>
+                </div>
+                <div class="tool-divider"></div>
+                <button class="tool-btn" data-cmd="justifyLeft" title="左对齐">⬅</button>
+                <button class="tool-btn" data-cmd="justifyCenter" title="居中">⬌</button>
+                <button class="tool-btn" data-cmd="justifyRight" title="右对齐">➡</button>
+                <div class="tool-divider"></div>
+                <button class="tool-btn" data-cmd="insertUnorderedList" title="无序列表">• ≡</button>
+                <button class="tool-btn" data-cmd="insertOrderedList" title="有序列表">1. ≡</button>
+                <div class="tool-divider"></div>
+                <button class="tool-btn" data-cmd="undo" title="撤销">↶</button>
+                <button class="tool-btn" data-cmd="redo" title="重做">↷</button>
+                <div class="tool-divider"></div>
+                <button class="tool-btn" id="markBtn" title="标记本题">🔖</button>
+                <span class="word-count">字数：<span id="wordCount">0</span></span>
+              </div>
+              <div class="editor-area" id="editorArea" contenteditable="true"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部操作栏 -->
+      <div class="bottom-bar">
+        <div class="bottom-left">
+          <button class="calc-btn" id="calcBtn">计算器</button>
+        </div>
+        <div class="bottom-right">
+          <button class="nav-btn" id="prevBtn">
+            <span>‹</span> 上一页
+          </button>
+          <button class="nav-btn" id="nextBtn">
+            下一页 <span>›</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 计算器弹窗 -->
+<div class="modal-overlay" id="calcModal">
+  <div class="modal-box calculator" id="calcBox">
+    <div class="modal-header" id="calcHeader">
+      <span>计算器</span>
+      <span class="modal-close" id="calcClose">×</span>
+    </div>
+    <div class="calc-display">
+      <div class="prev" id="calcPrev"></div>
+      <div id="calcCurrent">0</div>
+    </div>
+    <div class="calc-keys">
+      <button class="calc-key clear" data-action="clear">C</button>
+      <button class="calc-key clear" data-action="backspace">⌫</button>
+      <button class="calc-key op" data-action="percent">%</button>
+      <button class="calc-key op" data-op="/">÷</button>
+      <button class="calc-key" data-num="7">7</button>
+      <button class="calc-key" data-num="8">8</button>
+      <button class="calc-key" data-num="9">9</button>
+      <button class="calc-key op" data-op="*">×</button>
+      <button class="calc-key" data-num="4">4</button>
+      <button class="calc-key" data-num="5">5</button>
+      <button class="calc-key" data-num="6">6</button>
+      <button class="calc-key op" data-op="-">−</button>
+      <button class="calc-key" data-num="1">1</button>
+      <button class="calc-key" data-num="2">2</button>
+      <button class="calc-key" data-num="3">3</button>
+      <button class="calc-key op" data-op="+">+</button>
+      <button class="calc-key wide" data-num="0">0</button>
+      <button class="calc-key" data-num=".">.</button>
+      <button class="calc-key equals" data-action="equals">=</button>
+    </div>
+  </div>
+</div>
+
+<!-- 交卷确认弹窗 -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box" style="min-width: 400px;">
+    <div class="modal-header">
+      <span>交卷确认</span>
+      <span class="modal-close" id="confirmClose">×</span>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-content">
+        <div>确定要交卷吗？交卷后将无法修改答案。</div>
+        <div class="stats">
+          <div class="stats-item">
+            <span class="stats-num completed" id="statCompleted">0</span>
+            <span>已完成</span>
+          </div>
+          <div class="stats-item">
+            <span class="stats-num partial" id="statPartial">0</span>
+            <span>部分完成</span>
+          </div>
+          <div class="stats-item">
+            <span class="stats-num uncompleted" id="statUncompleted">0</span>
+            <span>未完成</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn default" id="cancelSubmit">继续答题</button>
+      <button class="modal-btn primary" id="confirmSubmit">确认交卷</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导入题库弹窗 -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal-box" style="min-width: 520px;">
+    <div class="modal-header">
+      <span>导入题库</span>
+      <span class="modal-close" id="importClose">×</span>
+    </div>
+    <div class="modal-body">
+      <div class="import-options">
+        <!-- JSON 导入 -->
+        <div class="import-option">
+          <div class="import-option-header">
+            <span class="import-option-icon">📄</span>
+            <span class="import-option-title">JSON 导入</span>
+          </div>
+          <div class="import-option-desc">直接导入 JSON 格式题库文件，适合熟悉数据结构的用户</div>
+          <div class="import-option-actions">
+            <button class="modal-btn primary" id="importJSONBtn">导入文件</button>
+            <button class="modal-btn default" id="downloadJSONTemplateBtn">下载模板</button>
+          </div>
+        </div>
+        <!-- Excel 导入 -->
+        <div class="import-option">
+          <div class="import-option-header">
+            <span class="import-option-icon">📊</span>
+            <span class="import-option-title">Excel 导入</span>
+          </div>
+          <div class="import-option-desc">通过 Excel 模板填写题目内容后导入，支持表格</div>
+          <div class="import-option-actions">
+            <button class="modal-btn primary" id="importExcelBtn">导入文件</button>
+            <button class="modal-btn default" id="downloadExcelTemplateBtn">下载模板</button>
+          </div>
+        </div>
+      </div>
+      <div style="font-size: 12px; color: #999; line-height: 1.6; margin-top: 12px;">
+        提示：导入后将清空当前答题进度，请谨慎操作。
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn default" id="cancelImport">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 隐藏的文件输入 -->
+<input type="file" id="fileInput" style="display:none;" accept=".json,.xlsx,.xls">
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+// ==================== 默认题库数据 ====================
+const defaultExamData = {
+  examInfo: {
+    title: "职业能力综合测试（试卷一）",
+    description: "说明：本试卷共50分。其中：要求1、要求3至9用中文解答；要求2可选用中文或英文解答。如使用英文解答，须全部使用英文，答题正确的，增加5分。",
+    duration: 210,
+    student: {
+      name: "演示",
+      gender: "男",
+      ticketNumber: "7234",
+      idNumber: "31010020001007234",
+      subject: "职业能力综合测试（试卷一）"
+    }
+  },
+  questions: [
+    {
+      id: 1,
+      background: "<p>A公司为增值税一般纳税人，主要从事机械设备及电子产品的生产和销售，适用的企业所得税税率为25%。该公司于2×10年首次公开发行A股股票并上市。</p><p>A公司2×23年度财务报表由汇泰会计师事务所审计。明星会计师事务所于2×24年上半年接受委托审计A公司2×24年度财务报表，并委派注册会计师甲担任审计项目合伙人。</p><p>此外，明星会计师事务所还分别首次接受A公司下属若干子公司委托，审计其各自的2×24年度财务报表，并分别出具审计报告。</p>",
+      materials: [
+        {
+          id: "m1",
+          title: "资料一",
+          content: "<p>2×23年9月30日，A公司与非关联方C公司签订协议，A公司通过发行股票和支付现金对价向C公司购买B公司100%股权，当日A公司股价5元/股。2×24年1月1日，A公司向C公司定向发行股票1000万股（每股面值1元），股价6元/股，同时支付现金对价5000万元。A公司向证券机构支付评估费用100万元、股票发行费用100万元。当日，双方股权过户办理完成，A公司能够对B公司实施控制。2×24年1月1日，B公司可辨认净资产公允价值为9000万元，除一项无形资产公允价值高于账面价值2000万元外，其他资产和负债的账面价值均与公允价值相同。</p><p>双方在协议中约定业绩承诺：C公司承诺B公司2×24年实现净利润1000万元，若2×24年B公司净利润未达到承诺利润的50%，则按未实现利润的差额和协议日股票价格5元/股计算应返还A公司股票的数量；若2×24年达到承诺利润的50%，但未达到100%，则C公司向A公司返还100万股A公司股票。经评估，A公司预计B公司可以完成业绩。</p><p>2×24年7月1日，B公司的竞争对手推出一款新产品，导致B公司产品销售受阻，2×24年度仅实现净利润720万元。2×24年12月，A公司发现某政府部门已于2×23年公布了一份环保政策文件，导致B公司一条生产线即将停产。当月，B公司补提固定资产减值准备200万元。经与税务局协商，该减值可于以后年度在企业所得税前扣除。2×24年12月31日，A公司股票市价为7元/股。</p><p>2×24年1月1日，A公司在其个别财务报表中，将按照协议日股票价格计算的股权价值5000万元（1000×5）与支付的现金对价5200万元（5000+100+100）之和10200万元，作为对B公司长期股权投资的初始投资成本。A公司在其合并财务报表中，将B公司纳入合并范围，将按照协议日股票价格计算的股权价值5000万元（1000×5）与支付的现金对价5200万元之和10200万元（5000+5200）作为合并成本，其与享有B公司可辨认净资产公允价值份额9000万元的差额1200万元（10200-9000）确认为商誉。</p><p>2×24年12月31日，A公司在其个别财务报表中，依据C公司应返还的100万股A公司股票计算的金额500万元（5×100）调减对B公司的长期股权投资账面价值。A公司在其合并财务报表中，依据C公司应返还的100万股A公司股票，计算并调整商誉价值500万元（5×100），同时，确认递延所得税资产50万元（200×25%）。</p>"
+        },
+        {
+          id: "m2",
+          title: "资料二",
+          content: "<p><b>1.</b> A公司与某客户D公司签订一台大型机械设备建造合同，合同约定，该设备价款100万元，在D公司现场建造。如A公司提前10天完工并经验收质量合格，可追加支付20万元奖励费。此外，在整个合同期内，如果由于非A公司原因导致合同终止，A公司有权就累计已完成的部分收取已经发生的成本和合理利润。A公司预计该设备的制造总成本为80万元，采用投入法计算履约进度。截至2×24年12月31日，A公司已发生原材料采购成本30万元（已投入建造的原材料成本为10万元），其他加工成本30万元。2×24年12月31日，A公司按照履约进度75%（60÷80）确认收入90万元（120×75%），并结转成本60万元。经评估，A公司预计收到20万元奖励款的可能性为50%。</p><p><b>2.</b> 2×24年3月31日，A公司召开临时股东会审议通过一项股权激励计划，在该项股权激励计划中，A公司与100名高级管理人员达成一致，授予其300万股限制性股票。A公司高级管理人员以8元/股购买限制性股票；服务期3年；自股票发行日起每12个月解锁100万股。A公司预计未来一年内不会有人员离职，之后每年预计离职10人。2×24年6月30日，A公司履行了增资手续，并收取价款。</p><p>2×24年3月31日，A公司股票市价为14.5元/股；2×24年6月30日A公司股票市价为14元/股。</p><p>2×24年6月30日，A公司确认其他应付款300万元，同时冲减库存股300万元。2×24年12月31日，A公司确认管理费用600万元（300×6/3=600），资本公积600万元。</p><p><b>3.</b> 2×24年10月31日，A公司持有20吨铜原料，预计3个月后用于产品生产。为防止铜价值变动造成产品毛利率波动，A公司与某金融机构签订了两份铜期货合约。其中，5吨于2×25年1月31日交割，15吨于2×25年3月31日交割。2×24年10月31日，A公司将持有的20吨铜原料和上述两份铜期货合约整体指定为被套期项目和套期工具，并制作了套期文档，将其作为现金流量套期进行会计处理。2×24年12月31日A公司将铜期货的有效套期部分计入了其他综合收益。</p><p><b>4.</b> 2×24年12月31日，A公司持有对E公司的应收账款1000万元，已计提跌价准备560万元，账面价值440万元，公允价值450万元。A公司与E公司签订债务重组协议，双方约定：E公司以其持有的F公司20%股权偿还500万元欠款，该长期股权投资采用权益法核算，F公司可辨认净资产公允价值1200万元；E公司以一幢作为固定资产核算的厂房偿还300万元欠款，该厂房公允价值为160万元；剩余200万元欠款延期至10年后偿还，当日，剩余欠款公允价值为100万元。2×24年12月31日，A公司将延期偿还的欠款确认为一项新的金融资产，与其取得的其他两项资产按照公允价值的相对比例确认入账价值。其中，新债权资产入账金额为90万元，厂房入账金额为144万元，长期股权投资入账金额为216万元，其与享有的F公司可辨认净资产份额240万元（1200×20%）的差额24万元（240-216）计入投资收益。</p>"
+        },
+        {
+          id: "m3",
+          title: "资料三",
+          content: "<p>明星会计师事务所注册会计师甲复核审计项目组编制的A公司2×24年度集团财务报表审计总体审计策略相关审计工作底稿，部分内容摘录如下：</p><p><b>总体审计策略（摘录）</b></p><p>（略）</p><p><b>二、识别重要组成部分</b></p><p><b>审计说明：</b></p><p>1. S1公司多项主要财务指标均超过集团财务报表相关项目金额的15%，具有财务重大性，识别为A公司集团财务报表重要组成部分。集团审计项目组拟仅针对其可能导致集团财务报表发生重大错报的特别风险，实施特定的审计程序。</p><p>2. S2公司为A公司的联营企业，A公司持有其35%股权，能够对其实施重大影响。S2公司为集团的重要利润来源，2×24年，A公司确认的投资收益超过集团利润总额的15%，具有财务重大性，识别为A公司集团财务报表重要组成部分。集团审计项目组拟获取其经审计的财务报表，并对其实施分析程序。</p><p>3. S3公司为集团的唯一主业为研发中心的子公司，各项指标均未超过集团财务报表相关项目金额的15%，作为不重要组成部分，集团审计项目组拟在集团层面实施分析程序。</p><p>（略）</p>"
+        },
+        {
+          id: "m4",
+          title: "资料四",
+          content: "<p>S4公司系A公司的全资子公司，明星会计师事务所接受委托，对S4公司2×24年度财务报表进行审计，并发表审计意见。S4公司位于广州生产基地，收入是管理层的重要考核指标。注册会计师甲在复核审计项目组成员编制的S4公司2×24年度财务报表审计工作底稿时，注意到以下事项：</p><p><b>1. 审计项目组对S4公司2×24年度营业收入实施了实质性程序，相关审计工作底稿部分内容摘录如下：</b></p><p><b>营业收入明细表（摘录）</b> 单位：万元</p><p><b>审计说明：</b></p><p>1. 审计项目组采用统计抽样方法对营业收入实施实质性程序：项目组拟在全年所有营业收入中共抽取80笔样本项目，每季度随意抽取20笔，检查收入确认是否存在高估；另外，选取资产负债表日前后3天内金额最大的10笔营业收入作为样本进行截止测试。</p><p>2. 审计项目组注意到，O产品2×24年收入总额大幅增加，毛利率由2×23年的25%上升至26%。S4公司财务人员说明，O产品营业收入大幅上升的原因，是2×24年采用了新的销售政策，公司对当年采购金额达到一定规模的客户提供的现金返利比例由2×23年的5%提升至20%，并向该客户赠送2年的云服务，上述变化导致客户加大了向S4公司采购的力度。审计项目组检查了O产品的现金返利计算表，未发现差异。无须作进一步审计处理。</p><p>3. 审计项目组注意到，P产品营业收入的主要来源为位于新疆喀什的J公司，S4公司于2×24年12月28日确认了一笔1000万元的营业收入，对应的合同中约定S4公司须采用火车运输的方式对P产品进行配送。产品出库单显示该批产品于2×24年12月27日在广州发出，相应的送货单签收日期为2×24年12月28日。审计项目组检查了销售合同、销售发票、发货记录和运输发票等，未发现差异。无须作进一步审计处理。</p><p>4. 审计项目组注意到，2×24年12月S4公司向某客户销售Q产品600件，于当月交货，收到全部货款并确认收入。2×24年12月31日因产品质量问题被客户全部退回。同时，该客户起诉S4公司要求对其损失进行赔偿，S4公司代理律师认为很可能败诉。因此，S4公司向供货商提起诉讼要求其弥补损失，律师认为该项诉讼很可能胜诉。S4公司未对上述诉讼相关事项进行会计处理。审计项目组询问了S4公司代理律师，检查了诉状等支持性文件，未发现差异。无须作进一步审计处理。</p><p>（略）</p><p><b>2. 审计项目组对S4公司2×24年12月31日的存货实施了实质性程序，相关审计工作底稿部分内容摘录如下：</b></p><p><b>存货明细表（摘录）</b> 金额单位：万元</p><p><b>审计说明：</b></p><p>1. 由于公司计划在2×24年12月30日和12月31日开展周年庆活动，因此将存货盘点日确定为2×24年12月29日，审计项目组于同日实施了监盘程序。资产负债表日后，审计项目组检查了S4公司编制的盘点日至资产负债表日的存货变动情况表，未发现差异。无须作进一步审计处理。</p><p>2. S4公司财务人员说明，M原材料专门用于生产O产品，公司采购人员预计年末M原材料价格将大幅上涨，因此提前进行囤购，年末发现M原材料价格大幅下降。2×24年12月，经S4公司技术人员调整，M原材料可用于生产P产品。根据现有P产品订单，现有M原材料中200件将用于生产P产品。S4公司依据订单金额计算的P产品可变现净值高于其期末成本，未对M原材料计提存货跌价准备。审计项目组检查了采购凭证，未发现差异。无须作进一步审计处理。</p><p>3. 审计项目组监盘时，发现N产品的盘点实际结存数比账面结存数少200件。S4公司财务人员说明，N产品为向某知名客户供应的主要产品，该客户采购验收流程长，因此，该批N产品长时间存放在客户仓库，未完成验收手续，S4公司也无法对其进行盘点。审计项目组登录该客户开放给供货单位的网上查询系统，查看了仓储记录，并检查了销售合同和发货记录，未发现差异。无须作进一步审计处理。</p><p>（略）</p>"
+        },
+        {
+          id: "m5",
+          title: "资料五",
+          content: "<p><b>关键审计事项</b></p><p><b>（一）商誉的减值测试</b></p><p><b>1. 事项描述</b></p><p>相关信息披露详见财务报表附注三（十七）及五（一）13。</p><p>截至2×24年12月31日，A公司商誉账面原值为人民币16000万元，减值准备为人民币3000万元，账面价值为人民币13000万元。管理层将商誉结合与其相关的资产组或者资产组组合进行减值测试，相关资产组或者资产组组合的可收回金额按照预计未来现金流量现值计算确定。由于商誉金额重大，且商誉减值测试涉及重大管理层判断，我们将商誉减值确定为关键审计事项。</p><p><b>2. 实施的审计程序及结果</b></p><p>（略）</p><p>我们认为A公司已经按照企业会计准则的规定对商誉进行会计处理，公允反映了A公司2×24年12月31日商誉的账面价值和需计提的资产减值损失，商誉减值测试不存在不当之处。</p><p><b>（二）收入确认</b></p><p>（略）</p>"
+        },
+        {
+          id: "m6",
+          title: "资料六",
+          content: "<p>2×24年11月1日，A公司与某客户签署协议，授权其在5年内使用A公司开发的智能软件，同时，A公司对该智能软件提供12个月的升级服务，合同约定价款共计101700元（不含增值税价款为90000元）。该智能软件安装后即可正常使用，A公司当月将软件交付给该客户，收取价款101700元。A公司该款智能软件5年期授权价款不含税售价80000元，单独销售升级服务的不含税售价为20000元。2×24年11月1日，A公司将101700元全部确认为合同负债，未来每月确认收入7500元。在申报2×24年11月应交增值税时，A公司对该项交易申报缴纳的增值税销项税额为975元（7500×13%）。</p>"
+        },
+        {
+          id: "m7",
+          title: "资料七",
+          content: "<p><b>1.</b> 2×23年3月，A公司出资500万元与非关联方共同投资设立一有限责任公司，A公司取得该公司30%股权，双方约定，每年该公司按实际经营情况支付股利，同时保证不得低于投资额的5%。2×24年3月31日，A公司收到股利30万元。A公司在申报2×24年3月应交增值税时，对该股利收入申报缴纳的增值税销项税额为0。</p><p><b>2.</b> 2×24年5月，A公司销售一款软件，不含增值税价款80万元，该软件为自国外进口的软件进行本地化改造后形成，账面价值20万元（增值税进项税额上期已抵扣）。此外，本期支付不含税价格50万元购买一台设备用于A公司废品回收业务并取得增值税专用发票，发票显示税额6.5万元。A公司在2×24年5月纳税申报期，申请即征即退金额1.5万元（80×13%-6.5-80×3%=1.5）。</p><p><b>3.</b> A公司子公司S5公司主要从事废弃电子产品回收业务，2×24年6月向某一自然人购买700万元的废弃电子产品，S5公司向该自然人开具增值税专用发票500万元后，剩余200万元未进行反向开票。</p><p><b>4.</b> A公司对外销售一款电子产品，某政府主管部门对该产品每件补贴2万元。2×24年A公司共销售该产品2000件，取得销售收入12000万元。A公司向该政府主管部门申请补贴4000万元，已实际收到2000万元。A公司在申报2×24年企业所得税时，将销售收入与取得的政府补贴共计14000万元计入应纳税所得额。其中，2×24年4月，该产品销售收入900万元，取得政府补贴300万元，在申报当期应交增值税时，A公司按销售收入900万元计算应申报缴纳的增值税销项税额。</p><p><b>5.</b> 2×24年8月，A公司向某客户转让M1技术，取得转让所得1500万元，同期取得M2技术服务收入700万元。除此之外，A公司2×24年未取得其他技术转让所得。A公司在申报2×24年企业所得税时，将上述所得共计2200万元（1500+700）按照1100万元（2200×50%）减半计入应纳税所得额。</p><p><b>6.</b> A公司以全资子公司S6公司100%股权（公允价值900万元）和现金100万元取得非关联企业60%股权，S6公司100%股权的账面价值为850万元。A公司选择适用特殊性税务重组政策，在申报2×24年企业所得税时未确认资产转让所得。</p><p><b>7.</b> A公司2×24年共发生研发费用2000万元，其中，自主研发支出共1000万元（含财政拨款资金300万元），委托境内关联方发生的研发支出400万元，委托境外非关联方发生的研发支出600万元。A公司在申报2×24年企业所得税时，将上述研发费用在据实扣除2000万元的基础上，按照100%的比例加计扣除2000万元。</p>"
+        },
+        {
+          id: "m8",
+          title: "资料八",
+          content: "<p>A公司的子公司S7公司为客户提供算力资源服务，有以下两种服务模式：</p><p><b>模式一：</b>S7公司在公司机房建立算力中心，客户可以随时提出算力需求，公司相应地调配算力资源进行支持，按照客户使用的算力数量以及约定的单价进行收入的计算。</p><p><b>模式二：</b>S7公司在客户的机房建设算力设备，并提供维保服务。合同期限为10年，客户可自主使用该算力设备，期间S7公司提供必要的维保服务，维修服务按市场价格收费，合同期内该算力设备所有权归属于S7公司。S7公司按照客户每年使用的算力资源数量计费，如收费金额未达到15万元，按15万元计算。合同到期后客户有权以1元的价格购买该设备。</p>"
+        }
+      ],
+      requirements: [
+        { id: "r1", title: "要求1", content: "针对资料一，假定不考虑其他条件，指出A公司在个别财务报表层面和合并财务报表层面的会计处理是否存在不当之处。如果存在不当之处，提出恰当的处理意见（不考虑其他相关税费的影响）。（6分）" },
+        { id: "r2", title: "要求2", content: "针对资料二，假定不考虑其他条件，指出A公司的会计处理是否存在不当之处。如果存在不当之处，提出恰当的处理意见（不考虑相关税费和递延所得税的影响）。（6.5分）" },
+        { id: "r3", title: "要求3", content: "针对资料三，假定不考虑其他条件，指出注册会计师甲在复核审计项目组成员编制的审计工作底稿时，针对审计项目组成员的审计处理，应当提出哪些质疑和改进建议。（3.5分）" },
+        { id: "r4", title: "要求4", content: "针对资料四第1项和第2项，假定不考虑其他条件，指出注册会计师甲在复核审计项目组成员编制的审计工作底稿时，针对审计项目组成员的审计处理，应当提出哪些质疑和改进建议。（14分）" },
+        { id: "r5", title: "要求5", content: "针对资料五，假定不考虑其他条件，指出明星会计师事务所提供的审计报告中关于关键审计事项的描述，是否存在不当之处。如果存在不当之处，提出恰当的处理意见。（1分）" },
+        { id: "r6", title: "要求6", content: "针对资料六，假定不考虑其他条件，指出A公司的会计处理和增值税处理是否存在不当之处。如果存在不当之处，提出恰当的处理意见。（3.5分）" },
+        { id: "r7", title: "要求7", content: "针对资料七第1项至第3项，假定不考虑其他条件，指出A公司的增值税处理是否存在不当之处。如果存在不当之处，提出恰当的处理意见。（4分）" },
+        { id: "r8", title: "要求8", content: "针对资料七第4项，假定不考虑其他条件，指出A公司的企业所得税和增值税处理是否存在不当之处。如果存在不当之处，提出恰当的处理意见。（3分）" },
+        { id: "r9", title: "要求9", content: "针对资料七第5项至第7项，假定不考虑其他条件，指出A公司的企业所得税处理是否存在不当之处。如果存在不当之处，提出恰当的处理意见。（4.5分）" },
+        { id: "r10", title: "要求10", content: "针对资料八，假定不考虑其他条件，分别判断两种模式是否构成租赁或包括租赁；如果构成或包含租赁，判断是否属于生产商融资租赁；并就如何确认收入提出分析意见。（4分）" }
+      ]
+    }
+  ]
+};
+
+// ==================== 全局状态 ====================
+const appState = {
+  examData: null,
+  currentQuestionIndex: 0,
+  currentMaterialId: null,
+  currentRequirementId: null,
+  answers: {},
+  status: {},
+  marked: {},
+  startTime: null,
+  remainingSeconds: 0,
+  timerInterval: null,
+  fontSize: 'normal',
+  autoSaveTimer: null,
+  infoCollapsed: false,
+  navCollapsed: false,
+  sidebarHidden: false
+};
+
+const STORAGE_KEY = 'cpa_exam_data';
+
+// ==================== 初始化 ====================
+function init() {
+  loadFromStorage();
+  if (!appState.examData) {
+    appState.examData = JSON.parse(JSON.stringify(defaultExamData));
+    appState.remainingSeconds = appState.examData.examInfo.duration * 60;
+    appState.startTime = new Date().toISOString();
+  }
+  initExam();
+  bindEvents();
+  initResizer();
+  startTimer();
+}
+
+// ==================== 存储 ====================
+function saveToStorage() {
+  const data = {
+    examData: appState.examData,
+    currentQuestionIndex: appState.currentQuestionIndex,
+    currentMaterialId: appState.currentMaterialId,
+    currentRequirementId: appState.currentRequirementId,
+    answers: appState.answers,
+    status: appState.status,
+    marked: appState.marked,
+    startTime: appState.startTime,
+    remainingSeconds: appState.remainingSeconds,
+    fontSize: appState.fontSize,
+    infoCollapsed: appState.infoCollapsed
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function loadFromStorage() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (data) {
+      const parsed = JSON.parse(data);
+      Object.assign(appState, parsed);
+      return true;
+    }
+  } catch (e) {
+    console.error('Load storage error:', e);
+  }
+  return false;
+}
+
+// ==================== 初始化考试界面 ====================
+function initExam() {
+  const examInfo = appState.examData.examInfo;
+  
+  // 设置考生信息
+  document.getElementById('studentName').textContent = examInfo.student.name;
+  document.getElementById('studentGender').textContent = examInfo.student.gender;
+  document.getElementById('studentTicket').textContent = examInfo.student.ticketNumber;
+  document.getElementById('studentId').textContent = examInfo.student.idNumber;
+  document.getElementById('studentSubject').textContent = examInfo.student.subject;
+  document.getElementById('paperTitle').textContent = examInfo.title;
+  document.getElementById('paperDesc').textContent = examInfo.description;
+  document.getElementById('navSectionName').textContent = examInfo.title;
+  
+  // 初始化当前题
+  const q = appState.examData.questions[appState.currentQuestionIndex];
+  if (q && q.materials && q.materials.length > 0) {
+    appState.currentMaterialId = appState.currentMaterialId || q.materials[0].id;
+  }
+  if (q && q.requirements && q.requirements.length > 0) {
+    appState.currentRequirementId = appState.currentRequirementId || q.requirements[0].id;
+  }
+  
+  renderQuestionGrid();
+  renderCurrentQuestion();
+  updateProgress();
+  
+  // 字体大小
+  if (appState.fontSize === 'large') {
+    document.body.classList.add('font-large');
+  } else if (appState.fontSize === 'xlarge') {
+    document.body.classList.add('font-xlarge');
+  }
+}
+
+// ==================== 渲染题号导航 ====================
+function renderQuestionGrid() {
+  const grid = document.getElementById('questionGrid');
+  grid.innerHTML = '';
+  
+  let totalReqs = 0;
+  appState.examData.questions.forEach((q, qIdx) => {
+    totalReqs += q.requirements.length;
+  });
+  
+  let reqCounter = 0;
+  appState.examData.questions.forEach((q, qIdx) => {
+    q.requirements.forEach((req, rIdx) => {
+      reqCounter++;
+      const key = `${q.id}-${req.id}`;
+      const btn = document.createElement('div');
+      btn.className = 'q-btn';
+      btn.textContent = reqCounter;
+      btn.dataset.questionIndex = qIdx;
+      btn.dataset.reqId = req.id;
+      
+      if (appState.status[key] === 'completed') {
+        btn.classList.add('completed');
+      } else if (appState.status[key] === 'partial') {
+        btn.classList.add('partial');
+      }
+      if (appState.marked[key]) {
+        btn.classList.add('marked');
+      }
+      if (qIdx === appState.currentQuestionIndex && req.id === appState.currentRequirementId) {
+        btn.classList.add('current');
+      }
+      
+      btn.addEventListener('click', () => {
+        goToQuestion(qIdx, req.id);
+      });
+      
+      grid.appendChild(btn);
+    });
+  });
+}
+
+// ==================== 渲染当前题目 ====================
+function renderCurrentQuestion() {
+  const q = appState.examData.questions[appState.currentQuestionIndex];
+  if (!q) return;
+  
+  // 渲染资料Tab
+  const materialTabs = document.getElementById('materialTabs');
+  materialTabs.innerHTML = '';
+  q.materials.forEach((m, idx) => {
+    const tab = document.createElement('div');
+    tab.className = 'tab-item';
+    if (m.id === appState.currentMaterialId) tab.classList.add('active');
+    tab.textContent = m.title;
+    tab.dataset.materialId = m.id;
+    tab.addEventListener('click', () => {
+      appState.currentMaterialId = m.id;
+      renderMaterialContent();
+      updateMaterialTabs();
+      saveToStorage();
+    });
+    materialTabs.appendChild(tab);
+  });
+  
+  // 渲染要求Tab
+  const reqTabs = document.getElementById('requirementTabs');
+  reqTabs.innerHTML = '';
+  q.requirements.forEach((r, idx) => {
+    const tab = document.createElement('div');
+    tab.className = 'tab-item';
+    if (r.id === appState.currentRequirementId) tab.classList.add('active');
+    tab.textContent = r.title;
+    tab.dataset.reqId = r.id;
+    tab.addEventListener('click', () => {
+      saveCurrentAnswer();
+      appState.currentRequirementId = r.id;
+      renderRequirementContent();
+      renderEditorContent();
+      updateRequirementTabs();
+      renderQuestionGrid();
+      saveToStorage();
+    });
+    reqTabs.appendChild(tab);
+  });
+  
+  renderBackgroundContent();
+  renderMaterialContent();
+  renderRequirementContent();
+  renderEditorContent();
+  updateNavButtons();
+}
+
+function renderBackgroundContent() {
+  const q = appState.examData.questions[appState.currentQuestionIndex];
+  const bgEl = document.getElementById('backgroundContent');
+  if (bgEl && q && q.background) {
+    bgEl.innerHTML = q.background;
+  } else if (bgEl) {
+    bgEl.innerHTML = '';
+  }
+}
+
+function updateMaterialTabs() {
+  document.querySelectorAll('#materialTabs .tab-item').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.materialId === appState.currentMaterialId);
+  });
+}
+
+function updateRequirementTabs() {
+  document.querySelectorAll('#requirementTabs .tab-item').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.reqId === appState.currentRequirementId);
+  });
+}
+
+function renderMaterialContent() {
+  const q = appState.examData.questions[appState.currentQuestionIndex];
+  const m = q.materials.find(m => m.id === appState.currentMaterialId);
+  document.getElementById('materialContent').innerHTML = m ? m.content : '';
+}
+
+function renderRequirementContent() {
+  const q = appState.examData.questions[appState.currentQuestionIndex];
+  const r = q.requirements.find(r => r.id === appState.currentRequirementId);
+  document.getElementById('requirementContent').textContent = r ? r.content : '';
+}
+
+function renderEditorContent() {
+  const key = getCurrentAnswerKey();
+  const answer = appState.answers[key] || '';
+  document.getElementById('editorArea').innerHTML = answer;
+  updateWordCount();
+  updateMarkButton();
+}
+
+function getCurrentAnswerKey() {
+  const q = appState.examData.questions[appState.currentQuestionIndex];
+  return `${q.id}-${appState.currentRequirementId}`;
+}
+
+// ==================== 保存答案 ====================
+function saveCurrentAnswer() {
+  const key = getCurrentAnswerKey();
+  const editor = document.getElementById('editorArea');
+  const content = editor.innerHTML;
+  
+  if (content && content !== '<br>' && content !== '<p><br></p>') {
+    appState.answers[key] = content;
+    // 判断完成状态：字数大于50算已完成
+    const text = editor.innerText || editor.textContent;
+    if (text.length > 50) {
+      appState.status[key] = 'completed';
+    } else {
+      appState.status[key] = 'partial';
+    }
+  } else {
+    delete appState.answers[key];
+    delete appState.status[key];
+  }
+  
+  updateProgress();
+}
+
+function autoSave() {
+  if (appState.autoSaveTimer) {
+    clearTimeout(appState.autoSaveTimer);
+  }
+  appState.autoSaveTimer = setTimeout(() => {
+    saveCurrentAnswer();
+    saveToStorage();
+    showToast('答案已自动保存');
+    renderQuestionGrid();
+  }, 500);
+}
+
+// ==================== 导航 ====================
+function goToQuestion(qIdx, reqId) {
+  saveCurrentAnswer();
+  appState.currentQuestionIndex = qIdx;
+  appState.currentRequirementId = reqId;
+  const q = appState.examData.questions[qIdx];
+  if (q && q.materials && q.materials.length > 0) {
+    appState.currentMaterialId = q.materials[0].id;
+  }
+  renderCurrentQuestion();
+  renderQuestionGrid();
+  saveToStorage();
+}
+
+function prevQuestion() {
+  const result = findAdjacentRequirement(-1);
+  if (result) {
+    goToQuestion(result.qIdx, result.reqId);
+  }
+}
+
+function nextQuestion() {
+  const result = findAdjacentRequirement(1);
+  if (result) {
+    goToQuestion(result.qIdx, result.reqId);
+  }
+}
+
+function findAdjacentRequirement(direction) {
+  const allReqs = [];
+  appState.examData.questions.forEach((q, qIdx) => {
+    q.requirements.forEach((r, rIdx) => {
+      allReqs.push({ qIdx, reqId: r.id });
+    });
+  });
+  
+  let currentIdx = -1;
+  for (let i = 0; i < allReqs.length; i++) {
+    if (allReqs[i].qIdx === appState.currentQuestionIndex && 
+        allReqs[i].reqId === appState.currentRequirementId) {
+      currentIdx = i;
+      break;
+    }
+  }
+  
+  const newIdx = currentIdx + direction;
+  if (newIdx >= 0 && newIdx < allReqs.length) {
+    return allReqs[newIdx];
+  }
+  return null;
+}
+
+function updateNavButtons() {
+  const prevResult = findAdjacentRequirement(-1);
+  const nextResult = findAdjacentRequirement(1);
+  document.getElementById('prevBtn').disabled = !prevResult;
+  document.getElementById('nextBtn').disabled = !nextResult;
+}
+
+// ==================== 进度统计 ====================
+function updateProgress() {
+  let total = 0;
+  let completed = 0;
+  let partial = 0;
+  
+  appState.examData.questions.forEach(q => {
+    q.requirements.forEach(r => {
+      total++;
+      const key = `${q.id}-${r.id}`;
+      if (appState.status[key] === 'completed') completed++;
+      else if (appState.status[key] === 'partial') partial++;
+    });
+  });
+  
+  document.getElementById('progressText').textContent = `已完成${completed}/${total}题`;
+  return { total, completed, partial, uncompleted: total - completed - partial };
+}
+
+// ==================== 倒计时 ====================
+function startTimer() {
+  updateTimerDisplay();
+  appState.timerInterval = setInterval(() => {
+    if (appState.remainingSeconds > 0) {
+      appState.remainingSeconds--;
+      updateTimerDisplay();
+      if (appState.remainingSeconds % 60 === 0) {
+        saveToStorage();
+      }
+    } else {
+      clearInterval(appState.timerInterval);
+      showToast('考试时间到！');
+      submitExam();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const hours = Math.floor(appState.remainingSeconds / 3600);
+  const minutes = Math.floor((appState.remainingSeconds % 3600) / 60);
+  const seconds = appState.remainingSeconds % 60;
+  
+  const timeStr = `剩余：${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+  const timerBox = document.getElementById('timerBox');
+  timerBox.textContent = timeStr;
+  
+  if (appState.remainingSeconds <= 1800) {
+    timerBox.classList.add('warning');
+  }
+}
+
+function pad(n) {
+  return n < 10 ? '0' + n : '' + n;
+}
+
+// ==================== 富文本编辑器 ====================
+function execCommand(cmd, value = null) {
+  document.execCommand(cmd, false, value);
+  document.getElementById('editorArea').focus();
+  autoSave();
+}
+
+function updateWordCount() {
+  const editor = document.getElementById('editorArea');
+  const text = editor.innerText || editor.textContent;
+  const count = text.replace(/\s/g, '').length;
+  document.getElementById('wordCount').textContent = count;
+}
+
+// ==================== 计算器 ====================
+const calcState = {
+  current: '0',
+  previous: '',
+  operator: null,
+  waitingForOperand: false
+};
+
+function openCalculator() {
+  document.getElementById('calcModal').classList.add('show');
+  resetCalc();
+}
+
+function closeCalculator() {
+  document.getElementById('calcModal').classList.remove('show');
+}
+
+function resetCalc() {
+  calcState.current = '0';
+  calcState.previous = '';
+  calcState.operator = null;
+  calcState.waitingForOperand = false;
+  updateCalcDisplay();
+}
+
+function updateCalcDisplay() {
+  document.getElementById('calcCurrent').textContent = calcState.current;
+  document.getElementById('calcPrev').textContent = calcState.previous && calcState.operator 
+    ? `${calcState.previous} ${getOpSymbol(calcState.operator)}` 
+    : '';
+}
+
+function getOpSymbol(op) {
+  return { '+': '+', '-': '−', '*': '×', '/': '÷' }[op] || op;
+}
+
+function inputCalcNumber(num) {
+  if (calcState.waitingForOperand) {
+    calcState.current = num === '.' ? '0.' : num;
+    calcState.waitingForOperand = false;
+  } else {
+    if (num === '.') {
+      if (calcState.current.indexOf('.') === -1) {
+        calcState.current += '.';
+      }
+    } else {
+      calcState.current = calcState.current === '0' ? num : calcState.current + num;
+    }
+  }
+  updateCalcDisplay();
+}
+
+function inputCalcOperator(op) {
+  const currentValue = parseFloat(calcState.current);
+  
+  if (calcState.operator && !calcState.waitingForOperand) {
+    const result = calculate(parseFloat(calcState.previous), currentValue, calcState.operator);
+    calcState.current = String(result);
+    calcState.previous = String(result);
+  } else {
+    calcState.previous = calcState.current;
+  }
+  
+  calcState.operator = op;
+  calcState.waitingForOperand = true;
+  updateCalcDisplay();
+}
+
+function calculate(a, b, op) {
+  switch (op) {
+    case '+': return a + b;
+    case '-': return a - b;
+    case '*': return a * b;
+    case '/': return b !== 0 ? a / b : 'Error';
+    default: return b;
+  }
+}
+
+function calcEquals() {
+  if (calcState.operator && calcState.previous !== '') {
+    const result = calculate(parseFloat(calcState.previous), parseFloat(calcState.current), calcState.operator);
+    calcState.current = String(result);
+    calcState.previous = '';
+    calcState.operator = null;
+    calcState.waitingForOperand = true;
+    updateCalcDisplay();
+  }
+}
+
+function calcBackspace() {
+  if (calcState.current.length > 1) {
+    calcState.current = calcState.current.slice(0, -1);
+  } else {
+    calcState.current = '0';
+  }
+  updateCalcDisplay();
+}
+
+function calcPercent() {
+  calcState.current = String(parseFloat(calcState.current) / 100);
+  updateCalcDisplay();
+}
+
+// ==================== 拖拽弹窗 ====================
+function makeDraggable(element, header) {
+  let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+  
+  header.onmousedown = function(e) {
+    e.preventDefault();
+    pos3 = e.clientX;
+    pos4 = e.clientY;
+    document.onmouseup = closeDragElement;
+    document.onmousemove = elementDrag;
+  };
+  
+  function elementDrag(e) {
+    e.preventDefault();
+    pos1 = pos3 - e.clientX;
+    pos2 = pos4 - e.clientY;
+    pos3 = e.clientX;
+    pos4 = e.clientY;
+    element.style.top = (element.offsetTop - pos2) + 'px';
+    element.style.left = (element.offsetLeft - pos1) + 'px';
+    element.style.transform = 'none';
+    element.style.margin = '0';
+  }
+  
+  function closeDragElement() {
+    document.onmouseup = null;
+    document.onmousemove = null;
+  }
+}
+
+// ==================== 交卷 & 导出Word ====================
+function showSubmitConfirm() {
+  const stats = updateProgress();
+  document.getElementById('statCompleted').textContent = stats.completed;
+  document.getElementById('statPartial').textContent = stats.partial;
+  document.getElementById('statUncompleted').textContent = stats.uncompleted;
+  document.getElementById('confirmModal').classList.add('show');
+}
+
+function submitExam() {
+  saveCurrentAnswer();
+  saveToStorage();
+  exportToWord();
+  document.getElementById('confirmModal').classList.remove('show');
+  showToast('试卷已提交，答案已导出');
+}
+
+function exportToWord() {
+  const examInfo = appState.examData.examInfo;
+  let html = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office" 
+          xmlns:w="urn:schemas-microsoft-com:office:word" 
+          xmlns="http://www.w3.org/TR/REC-html40">
+    <head>
+      <meta charset="utf-8">
+      <title>${examInfo.title} - 答题卷</title>
+      <style>
+        body { font-family: "SimSun", "宋体", serif; font-size: 14px; line-height: 1.8; }
+        h1 { text-align: center; font-size: 18px; margin-bottom: 20px; }
+        h2 { font-size: 16px; color: #1E6FED; border-bottom: 2px solid #1E6FED; padding-bottom: 5px; margin-top: 25px; }
+        h3 { font-size: 15px; margin-top: 15px; }
+        .info-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .info-table td { border: 1px solid #ccc; padding: 8px 12px; }
+        .info-table .label { background: #f5f5f5; width: 100px; font-weight: bold; }
+        .material { background: #f9f9f9; padding: 10px; margin: 10px 0; border-left: 3px solid #1E6FED; }
+        .question { margin: 15px 0; }
+        .answer { background: #fffef0; padding: 15px; border: 1px dashed #faad14; margin: 10px 0; min-height: 80px; }
+        .answer-title { font-weight: bold; color: #faad14; margin-bottom: 8px; }
+        .no-answer { color: #999; font-style: italic; }
+      </style>
+    </head>
+    <body>
+      <h1>${examInfo.title}</h1>
+      <table class="info-table">
+        <tr><td class="label">考生姓名</td><td>${examInfo.student.name}</td><td class="label">性别</td><td>${examInfo.student.gender}</td></tr>
+        <tr><td class="label">准考证号</td><td>${examInfo.student.ticketNumber}</td><td class="label">证件号码</td><td>${examInfo.student.idNumber}</td></tr>
+        <tr><td class="label">考试科目</td><td colspan="3">${examInfo.student.subject}</td></tr>
+        <tr><td class="label">考试时长</td><td>${examInfo.duration}分钟</td><td class="label">交卷时间</td><td>${new Date().toLocaleString('zh-CN')}</td></tr>
+      </table>
+      <p><strong>说明：</strong>${examInfo.description}</p>
+  `;
+  
+  let qNum = 0;
+  appState.examData.questions.forEach((q, qIdx) => {
+    html += `<h2>第${qIdx + 1}题</h2>`;
+    
+    // 资料
+    html += `<h3>资料区</h3>`;
+    q.materials.forEach(m => {
+      html += `<div class="material"><strong>${m.title}：</strong>${m.content}</div>`;
+    });
+    
+    // 要求和答案
+    html += `<h3>试题与作答</h3>`;
+    q.requirements.forEach(r => {
+      qNum++;
+      const key = `${q.id}-${r.id}`;
+      const answer = appState.answers[key] || '';
+      const answerText = answer ? answer : '<span class="no-answer">（未作答）</span>';
+      
+      html += `
+        <div class="question">
+          <p><strong>${r.title}：</strong>${r.content}</p>
+        </div>
+        <div class="answer">
+          <div class="answer-title">【作答：${r.title}】</div>
+          <div>${answerText}</div>
+        </div>
+      `;
+    });
+  });
+  
+  // 统计
+  const stats = updateProgress();
+  html += `
+    <div style="margin-top: 30px; padding: 15px; background: #f0f7ff; border-radius: 4px;">
+      <p><strong>答题统计：</strong></p>
+      <p>总题数：${stats.total}题 | 已完成：${stats.completed}题 | 部分完成：${stats.partial}题 | 未完成：${stats.uncompleted}题</p>
+      <p>完成率：${stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0}%</p>
+    </div>
+  `;
+  
+  html += `</body></html>`;
+  
+  const blob = new Blob(['\ufeff', html], {
+    type: 'application/msword;charset=utf-8'
+  });
+  
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const fileName = `${examInfo.title}_答题卷_${new Date().toISOString().slice(0,10)}.doc`;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ==================== 导入题库（通用加载） ====================
+function loadExamData(data) {
+  if (!data.examInfo || !data.questions) {
+    throw new Error('数据格式不正确，缺少examInfo或questions字段');
+  }
+  appState.examData = data;
+  appState.currentQuestionIndex = 0;
+  appState.currentMaterialId = data.questions[0].materials[0].id;
+  appState.currentRequirementId = data.questions[0].requirements[0].id;
+  appState.answers = {};
+  appState.status = {};
+  appState.marked = {};
+  appState.remainingSeconds = data.examInfo.duration * 60;
+  appState.startTime = new Date().toISOString();
+
+  saveToStorage();
+  initExam();
+  clearInterval(appState.timerInterval);
+  startTimer();
+
+  document.getElementById('importModal').classList.remove('show');
+  showToast('题库导入成功');
+}
+
+// ==================== 导入JSON ====================
+function importJSON(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.examInfo || !data.questions) {
+        throw new Error('JSON格式不正确，缺少examInfo或questions字段');
+      }
+      if (confirm('导入新题库将清空当前答题进度，确定继续吗？')) {
+        loadExamData(data);
+      }
+    } catch (err) {
+      showToast('导入失败：' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ==================== 导入Excel ====================
+function importExcel(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+
+      // 1. 解析试卷信息
+      const examInfo = parseInfoSheet(workbook.Sheets['试卷信息']);
+
+      // 2. 解析总背景
+      const background = parseBackgroundSheet(workbook.Sheets['总背景']);
+
+      // 3. 解析资料和要求
+      const { materials, requirements } = parseDataSheets(workbook);
+
+      // 4. 解析所有表格Sheet，转成HTML
+      const tableDict = {};
+      workbook.SheetNames.forEach(name => {
+        if (name.startsWith('表格-')) {
+          tableDict[name] = sheetToHtmlTable(workbook.Sheets[name]);
+        }
+      });
+
+      // 5. 替换资料内容中的{{表格名}}标记，并转HTML
+      materials.forEach(m => {
+        m.content = replaceTableTags(m.content, tableDict);
+        m.content = textToHtml(m.content);
+      });
+
+      // 6. 组装JSON
+      const examData = {
+        examInfo: examInfo,
+        questions: [{
+          id: 1,
+          background: textToHtml(background),
+          materials: materials,
+          requirements: requirements
+        }]
+      };
+
+      if (confirm('导入新题库将清空当前答题进度，确定继续吗？')) {
+        loadExamData(examData);
+      }
+    } catch (err) {
+      showToast('Excel导入失败：' + err.message);
+      console.error(err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// 解析试卷信息Sheet
+function parseInfoSheet(sheet) {
+  const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+  const info = {
+    title: '',
+    description: '',
+    duration: 210,
+    student: { name: '', gender: '', ticketNumber: '', idNumber: '', subject: '' }
+  };
+  rows.forEach(row => {
+    if (!row[0]) return;
+    const key = String(row[0]).trim();
+    const val = row[1] !== undefined ? String(row[1]).trim() : '';
+    switch (key) {
+      case '试卷标题': info.title = val; break;
+      case '试卷说明': info.description = val; break;
+      case '考试时长（分钟）': info.duration = parseInt(val) || 210; break;
+      case '考生姓名': info.student.name = val; break;
+      case '考生性别': info.student.gender = val; break;
+      case '准考证号': info.student.ticketNumber = val; break;
+      case '身份证号': info.student.idNumber = val; break;
+      case '考试科目': info.student.subject = val; break;
+    }
+  });
+  return info;
+}
+
+// 解析总背景Sheet
+function parseBackgroundSheet(sheet) {
+  if (!sheet) return '';
+  const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+  // 跳过标题行，取第二行内容
+  if (rows.length > 1 && rows[1] && rows[1][0]) {
+    return String(rows[1][0]);
+  }
+  return '';
+}
+
+// 解析资料和要求Sheet
+function parseDataSheets(workbook) {
+  const materials = [];
+  const requirements = [];
+
+  // 解析资料
+  const matSheet = workbook.Sheets['资料'];
+  if (matSheet) {
+    const matRows = XLSX.utils.sheet_to_json(matSheet, { header: 1 });
+    matRows.forEach((row, idx) => {
+      if (idx === 0) return; // 跳过标题行
+      if (!row[0]) return;
+      materials.push({
+        id: 'm' + row[0],
+        title: String(row[1] || '').trim(),
+        content: String(row[2] || '').trim()
+      });
+    });
+  }
+
+  // 解析要求
+  const reqSheet = workbook.Sheets['要求'];
+  if (reqSheet) {
+    const reqRows = XLSX.utils.sheet_to_json(reqSheet, { header: 1 });
+    reqRows.forEach((row, idx) => {
+      if (idx === 0) return; // 跳过标题行
+      if (!row[0]) return;
+      requirements.push({
+        id: 'r' + row[0],
+        title: String(row[1] || '').trim(),
+        content: String(row[2] || '').trim()
+      });
+    });
+  }
+
+  return { materials, requirements };
+}
+
+// Sheet转HTML表格
+function sheetToHtmlTable(sheet) {
+  const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+  if (!rows || rows.length === 0) return '';
+  let html = '<table border="1"><tbody>';
+  rows.forEach((row, idx) => {
+    html += '<tr>';
+    row.forEach(cell => {
+      const tag = idx === 0 ? 'th' : 'td';
+      html += '<' + tag + '>' + (cell !== undefined && cell !== null ? String(cell) : '') + '</' + tag + '>';
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  return html;
+}
+
+// 替换{{表格名}}标记
+function replaceTableTags(content, tableDict) {
+  let result = content;
+  Object.keys(tableDict).forEach(name => {
+    result = result.split('{{' + name + '}}').join(tableDict[name]);
+  });
+  return result;
+}
+
+// 文本转HTML（换行分段，**加粗**）
+function textToHtml(text) {
+  if (!text) return '<p></p>';
+  const lines = text.split(/\n/);
+  let html = '';
+  lines.forEach(line => {
+    line = line.trim();
+    if (!line) return;
+    // 如果这一行本身包含HTML表格标签，不包裹<p>
+    if (line.indexOf('<table') === 0) {
+      html += line;
+    } else {
+      // **加粗** 转 <b>加粗</b>
+      line = line.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+      html += '<p>' + line + '</p>';
+    }
+  });
+  return html || '<p></p>';
+}
+
+// ==================== 下载模板 ====================
+function downloadJSONTemplate() {
+  // 基于默认数据生成精简模板
+  const template = JSON.parse(JSON.stringify(defaultExamData));
+  // 精简资料内容作为示例
+  template.questions[0].materials.forEach((m, i) => {
+    m.content = '<p>请在此填写' + m.title + '的内容...</p>';
+  });
+  template.questions[0].requirements.forEach((r, i) => {
+    r.content = '请在此填写' + r.title + '的内容...';
+  });
+
+  const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'cpa-exam-template.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('JSON模板已下载');
+}
+
+function downloadExcelTemplate() {
+  const wb = XLSX.utils.book_new();
+
+  // Sheet: 试卷信息
+  const infoData = [
+    ['字段名', '值', '说明'],
+    ['试卷标题', '职业能力综合测试（试卷一）', '显示在顶部的试卷名称'],
+    ['试卷说明', '说明：本试卷共50分。其中：要求1、要求3至9用中文解答；要求2可选用中文或英文解答。如使用英文解答，须全部使用英文，答题正确的，增加5分。', '试卷标题下方的说明文字'],
+    ['考试时长（分钟）', '210', '倒计时总时长，单位为分钟'],
+    ['考生姓名', '演示', '左侧考生信息栏显示的姓名'],
+    ['考生性别', '男', '左侧考生信息栏显示的性别'],
+    ['准考证号', '7234', '左侧考生信息栏显示的准考证号'],
+    ['身份证号', '31010020001007234', '左侧考生信息栏显示的身份证号'],
+    ['考试科目', '职业能力综合测试（试卷一）', '左侧考生信息栏显示的科目'],
+  ];
+  const wsInfo = XLSX.utils.aoa_to_sheet(infoData);
+  wsInfo['!cols'] = [{ wch: 20 }, { wch: 80 }, { wch: 40 }];
+  XLSX.utils.book_append_sheet(wb, wsInfo, '试卷信息');
+
+  // Sheet: 总背景
+  const bgData = [
+    ['内容（支持简单格式：**加粗文字** 表示加粗，换行自动分段）'],
+    ['A公司为增值税一般纳税人，主要从事机械设备及电子产品的生产和销售，适用的企业所得税税率为25%。该公司于2×10年首次公开发行A股股票并上市。\nA公司2×23年度财务报表由汇泰会计师事务所审计。明星会计师事务所于2×24年上半年接受委托审计A公司2×24年度财务报表，并委派注册会计师甲担任审计项目合伙人。\n此外，明星会计师事务所还分别首次接受A公司下属若干子公司委托，审计其各自的2×24年度财务报表，并分别出具审计报告。'],
+  ];
+  const wsBg = XLSX.utils.aoa_to_sheet(bgData);
+  wsBg['!cols'] = [{ wch: 120 }];
+  XLSX.utils.book_append_sheet(wb, wsBg, '总背景');
+
+  // Sheet: 资料
+  const matData = [
+    ['资料编号', '资料标题', '内容（支持简单格式：**加粗文字** 表示加粗，换行自动分段，{{表格-xxx}} 插入表格）'],
+    ['1', '资料一', '2×23年9月30日，A公司与非关联方C公司签订协议，A公司通过发行股票和支付现金对价向C公司购买B公司100%股权。\n双方在协议中约定业绩承诺：C公司承诺B公司2×24年实现净利润1000万元。'],
+    ['2', '资料二', '1. A公司与某客户D公司签订一台大型机械设备建造合同。\n2. 2×24年3月31日，A公司召开临时股东会审议通过一项股权激励计划。'],
+    ['3', '资料三', '明星会计师事务所注册会计师甲复核审计项目组编制的A公司2×24年度集团财务报表审计总体审计策略相关审计工作底稿。'],
+    ['4', '资料四', 'S4公司系A公司的全资子公司，明星会计师事务所接受委托，对S4公司2×24年度财务报表进行审计。\n**营业收入明细表（摘录）** 单位：万元\n{{表格-营业收入明细表}}\n**审计说明：**\n1. 审计项目组采用统计抽样方法对营业收入实施实质性程序。'],
+    ['5', '资料五', '**关键审计事项**\n（一）商誉的减值测试\n1. 事项描述\n相关信息披露详见财务报表附注三（十七）及五（一）13。'],
+    ['6', '资料六', '2×24年11月1日，A公司与某客户签署协议，授权其在5年内使用A公司开发的智能软件。'],
+    ['7', '资料七', '1. 2×23年3月，A公司出资500万元与非关联方共同投资设立一有限责任公司。\n2. 2×24年5月，A公司销售一款软件。\n3. A公司子公司S5公司主要从事废弃电子产品回收业务。'],
+    ['8', '资料八', 'A公司的子公司S7公司为客户提供算力资源服务，有以下两种服务模式：\n**模式一：** S7公司在公司机房建立算力中心。\n**模式二：** S7公司在客户的机房建设算力设备，并提供维保服务。'],
+  ];
+  const wsMat = XLSX.utils.aoa_to_sheet(matData);
+  wsMat['!cols'] = [{ wch: 10 }, { wch: 15 }, { wch: 100 }];
+  XLSX.utils.book_append_sheet(wb, wsMat, '资料');
+
+  // Sheet: 要求
+  const reqData = [
+    ['要求编号', '要求标题', '内容'],
+    ['1', '要求1', '针对资料一，假定不考虑其他条件，指出A公司在个别财务报表层面和合并财务报表层面的会计处理是否存在不当之处。如果存在不当之处，提出恰当的处理意见（不考虑其他相关税费的影响）。（6分）'],
+    ['2', '要求2', '针对资料二，假定不考虑其他条件，指出A公司的会计处理是否存在不当之处。如果存在不当之处，提出恰当的处理意见（不考虑相关税费和递延所得税的影响）。（6.5分）'],
+    ['3', '要求3', '针对资料三，假定不考虑其他条件，指出注册会计师甲在复核审计项目组成员编制的审计工作底稿时，应当提出哪些质疑和改进建议。（3.5分）'],
+    ['4', '要求4', '针对资料四第1项和第2项，假定不考虑其他条件，指出注册会计师甲应当提出哪些质疑和改进建议。（14分）'],
+    ['5', '要求5', '针对资料五，假定不考虑其他条件，指出审计报告中关于关键审计事项的描述是否存在不当之处。（1分）'],
+    ['6', '要求6', '针对资料六，假定不考虑其他条件，指出A公司的会计处理和增值税处理是否存在不当之处。（3.5分）'],
+    ['7', '要求7', '针对资料七第1项至第3项，假定不考虑其他条件，指出A公司的增值税处理是否存在不当之处。（4分）'],
+    ['8', '要求8', '针对资料七第4项，假定不考虑其他条件，指出A公司的企业所得税和增值税处理是否存在不当之处。（3分）'],
+    ['9', '要求9', '针对资料七第5项至第7项，假定不考虑其他条件，指出A公司的企业所得税处理是否存在不当之处。（4.5分）'],
+    ['10', '要求10', '针对资料八，假定不考虑其他条件，分别判断两种模式是否构成租赁或包括租赁。（4分）'],
+  ];
+  const wsReq = XLSX.utils.aoa_to_sheet(reqData);
+  wsReq['!cols'] = [{ wch: 10 }, { wch: 15 }, { wch: 100 }];
+  XLSX.utils.book_append_sheet(wb, wsReq, '要求');
+
+  // Sheet: 表格-营业收入明细表（示例）
+  const tbl1 = [
+    ['客户名称', '2×24年（万元）', '2×23年（万元）', '审计说明'],
+    ['O产品', '5000', '400', '2'],
+    ['P产品', '3000', '1000', '3'],
+    ['Q产品', '1600', '1500', '4'],
+  ];
+  const wsT1 = XLSX.utils.aoa_to_sheet(tbl1);
+  wsT1['!cols'] = [{ wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 15 }];
+  XLSX.utils.book_append_sheet(wb, wsT1, '表格-营业收入明细表');
+
+  // Sheet: 使用说明
+  const helpData = [
+    ['CPA考试Excel模板使用说明'],
+    [''],
+    ['一、Sheet说明：'],
+    ['1. 试卷信息：填写试卷标题、说明、考试时长、考生信息'],
+    ['2. 总背景：填写所有资料共享的背景资料'],
+    ['3. 资料：填写资料内容，每行一条'],
+    ['4. 要求：填写要求内容，每行一条'],
+    ['5. 表格-xxx：以"表格-"开头的Sheet会被识别为表格'],
+    [''],
+    ['二、格式说明：'],
+    ['1. **加粗文字**：用两个星号包裹表示加粗'],
+    ['2. 换行：单元格内Alt+Enter换行，自动分段'],
+    ['3. {{表格-xxx}}：在资料中引用对应表格Sheet'],
+    [''],
+    ['三、添加表格：'],
+    ['1. 复制现有"表格-"Sheet'],
+    ['2. 重命名为"表格-你的表格名称"'],
+    ['3. 在资料内容中用{{表格-你的表格名称}}引用'],
+  ];
+  const wsHelp = XLSX.utils.aoa_to_sheet(helpData);
+  wsHelp['!cols'] = [{ wch: 80 }];
+  XLSX.utils.book_append_sheet(wb, wsHelp, '使用说明');
+
+  XLSX.writeFile(wb, 'cpa-exam-template.xlsx');
+  showToast('Excel模板已下载');
+}
+
+// ==================== 标记题目 ====================
+function toggleMark() {
+  const key = getCurrentAnswerKey();
+  if (appState.marked[key]) {
+    delete appState.marked[key];
+    showToast('已取消标记');
+  } else {
+    appState.marked[key] = true;
+    showToast('已标记本题');
+  }
+  updateMarkButton();
+  renderQuestionGrid();
+  saveToStorage();
+}
+
+function updateMarkButton() {
+  const key = getCurrentAnswerKey();
+  const btn = document.getElementById('markBtn');
+  btn.style.opacity = appState.marked[key] ? '1' : '0.6';
+  btn.title = appState.marked[key] ? '取消标记' : '标记本题';
+}
+
+// ==================== 字体缩放 ====================
+function cycleFontSize() {
+  const sizes = ['normal', 'large', 'xlarge'];
+  const currentIdx = sizes.indexOf(appState.fontSize);
+  const nextIdx = (currentIdx + 1) % sizes.length;
+  const nextSize = sizes[nextIdx];
+  
+  document.body.classList.remove('font-large', 'font-xlarge');
+  if (nextSize === 'large') document.body.classList.add('font-large');
+  if (nextSize === 'xlarge') document.body.classList.add('font-xlarge');
+  
+  appState.fontSize = nextSize;
+  saveToStorage();
+  
+  const labels = { normal: '标准', large: '大字体', xlarge: '特大字体' };
+  showToast(`字体：${labels[nextSize]}`);
+}
+
+// ==================== 放大资料/要求区 ====================
+function zoomSection(type) {
+  // 简单实现：切换字体大小
+  cycleFontSize();
+}
+
+// ==================== 拖拽调整面板高度 ====================
+function initResizer() {
+  const resizer = document.getElementById('resizer');
+  const panelTop = document.getElementById('panelTop');
+  const container = document.getElementById('questionPanels');
+  
+  let isResizing = false;
+  let startY = 0;
+  let startHeight = 0;
+  
+  resizer.addEventListener('mousedown', (e) => {
+    isResizing = true;
+    startY = e.clientY;
+    startHeight = panelTop.offsetHeight;
+    resizer.classList.add('active');
+    document.body.style.cursor = 'row-resize';
+    document.body.style.userSelect = 'none';
+    
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+    
+    e.preventDefault();
+  });
+  
+  function onMouseMove(e) {
+    if (!isResizing) return;
+    
+    const deltaY = e.clientY - startY;
+    const containerHeight = container.offsetHeight;
+    const resizerHeight = resizer.offsetHeight;
+    let newHeight = startHeight + deltaY;
+    
+    const minTop = 120;
+    const minBottom = 250;
+    const maxTop = containerHeight - resizerHeight - minBottom;
+    
+    newHeight = Math.max(minTop, Math.min(newHeight, maxTop));
+    
+    panelTop.style.flex = `0 0 ${newHeight}px`;
+  }
+  
+  function onMouseUp() {
+    isResizing = false;
+    resizer.classList.remove('active');
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+    
+    document.removeEventListener('mousemove', onMouseMove);
+    document.removeEventListener('mouseup', onMouseUp);
+  }
+}
+
+// ==================== Toast ====================
+let toastTimer = null;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 2000);
+}
+
+// ==================== 事件绑定 ====================
+function bindEvents() {
+  // 侧边栏切换
+  document.getElementById('sidebarToggle').addEventListener('click', () => {
+    const sidebar = document.getElementById('leftSidebar');
+    const toggle = document.getElementById('sidebarToggle');
+    sidebar.classList.toggle('collapsed');
+    toggle.querySelector('span').textContent = sidebar.classList.contains('collapsed') ? '›' : '‹';
+  });
+  
+  // 考生信息折叠
+  document.getElementById('collapseInfo').addEventListener('click', () => {
+    const card = document.getElementById('infoCard');
+    const btn = document.getElementById('collapseInfo');
+    appState.infoCollapsed = !appState.infoCollapsed;
+    card.classList.toggle('collapsed', appState.infoCollapsed);
+    btn.textContent = appState.infoCollapsed ? '﹀' : '︿';
+    saveToStorage();
+  });
+  
+  // 导航分组折叠
+  document.getElementById('navSectionToggle').addEventListener('click', () => {
+    const grid = document.getElementById('questionGrid');
+    const title = document.getElementById('navSectionToggle');
+    appState.navCollapsed = !appState.navCollapsed;
+    grid.style.display = appState.navCollapsed ? 'none' : 'grid';
+    title.classList.toggle('collapsed', appState.navCollapsed);
+  });
+  
+  // 编辑器工具栏
+  document.querySelectorAll('.tool-btn[data-cmd]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cmd = btn.dataset.cmd;
+      execCommand(cmd);
+      btn.classList.toggle('active');
+    });
+  });
+  
+  // 字号选择
+  document.getElementById('fontSizeSelect').addEventListener('change', (e) => {
+    execCommand('fontSize', e.target.value);
+  });
+  
+  // 编辑器输入
+  const editor = document.getElementById('editorArea');
+  editor.addEventListener('input', () => {
+    updateWordCount();
+    autoSave();
+  });
+  
+  // 标记按钮
+  document.getElementById('markBtn').addEventListener('click', toggleMark);
+  
+  // 上下题
+  document.getElementById('prevBtn').addEventListener('click', prevQuestion);
+  document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+  
+  // 计算器
+  document.getElementById('calcBtn').addEventListener('click', openCalculator);
+  document.getElementById('calcClose').addEventListener('click', closeCalculator);
+  document.getElementById('calcModal').addEventListener('click', (e) => {
+    if (e.target.id === 'calcModal') closeCalculator();
+  });
+  
+  // 计算器按键
+  document.querySelectorAll('.calc-key[data-num]').forEach(btn => {
+    btn.addEventListener('click', () => inputCalcNumber(btn.dataset.num));
+  });
+  document.querySelectorAll('.calc-key[data-op]').forEach(btn => {
+    btn.addEventListener('click', () => inputCalcOperator(btn.dataset.op));
+  });
+  document.querySelector('.calc-key[data-action="clear"]').addEventListener('click', resetCalc);
+  document.querySelector('.calc-key[data-action="backspace"]').addEventListener('click', calcBackspace);
+  document.querySelector('.calc-key[data-action="equals"]').addEventListener('click', calcEquals);
+  document.querySelector('.calc-key[data-action="percent"]').addEventListener('click', calcPercent);
+  
+  // 计算器拖拽
+  makeDraggable(document.getElementById('calcBox'), document.getElementById('calcHeader'));
+  
+  // 交卷
+  document.getElementById('submitExamBtn').addEventListener('click', showSubmitConfirm);
+  document.getElementById('confirmClose').addEventListener('click', () => {
+    document.getElementById('confirmModal').classList.remove('show');
+  });
+  document.getElementById('cancelSubmit').addEventListener('click', () => {
+    document.getElementById('confirmModal').classList.remove('show');
+  });
+  document.getElementById('confirmSubmit').addEventListener('click', submitExam);
+  document.getElementById('confirmModal').addEventListener('click', (e) => {
+    if (e.target.id === 'confirmModal') {
+      document.getElementById('confirmModal').classList.remove('show');
+    }
+  });
+  
+  // 字体按钮
+  document.getElementById('fontBtn').addEventListener('click', cycleFontSize);
+  
+  // 放大按钮
+  document.querySelectorAll('.zoom-btn').forEach(btn => {
+    btn.addEventListener('click', () => zoomSection(btn.dataset.zoom));
+  });
+  
+  // 导入
+  document.getElementById('importBtn').addEventListener('click', () => {
+    document.getElementById('importModal').classList.add('show');
+  });
+  document.getElementById('importClose').addEventListener('click', () => {
+    document.getElementById('importModal').classList.remove('show');
+  });
+  document.getElementById('cancelImport').addEventListener('click', () => {
+    document.getElementById('importModal').classList.remove('show');
+  });
+  document.getElementById('importModal').addEventListener('click', (e) => {
+    if (e.target.id === 'importModal') {
+      document.getElementById('importModal').classList.remove('show');
+    }
+  });
+
+  // 文件导入模式跟踪
+  let importMode = 'json'; // 'json' 或 'excel'
+  const fileInput = document.getElementById('fileInput');
+
+  // JSON 导入按钮
+  document.getElementById('importJSONBtn').addEventListener('click', () => {
+    importMode = 'json';
+    fileInput.accept = '.json';
+    fileInput.click();
+  });
+
+  // Excel 导入按钮
+  document.getElementById('importExcelBtn').addEventListener('click', () => {
+    importMode = 'excel';
+    fileInput.accept = '.xlsx,.xls';
+    fileInput.click();
+  });
+
+  // 下载模板按钮
+  document.getElementById('downloadJSONTemplateBtn').addEventListener('click', downloadJSONTemplate);
+  document.getElementById('downloadExcelTemplateBtn').addEventListener('click', downloadExcelTemplate);
+
+  // 文件选择处理
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+      const file = e.target.files[0];
+      if (importMode === 'json') {
+        importJSON(file);
+      } else {
+        importExcel(file);
+      }
+      // 重置input，允许重复选择同一文件
+      e.target.value = '';
+    }
+  });
+  
+  // 暂离锁屏（简单实现：刷新页面）
+  document.getElementById('lockBtn').addEventListener('click', () => {
+    if (confirm('确定要锁屏吗？锁屏后需刷新页面重新进入。')) {
+      saveCurrentAnswer();
+      saveToStorage();
+      document.body.style.filter = 'blur(20px)';
+      alert('屏幕已锁定，点击确定后刷新页面重新进入考试');
+    }
+  });
+  
+  // 键盘快捷键
+  document.addEventListener('keydown', (e) => {
+    // Ctrl+S 保存
+    if (e.ctrlKey && e.key === 's') {
+      e.preventDefault();
+      saveCurrentAnswer();
+      saveToStorage();
+      showToast('已保存');
+    }
+  });
+  
+  // 应用初始信息折叠状态
+  if (appState.infoCollapsed) {
+    document.getElementById('infoCard').classList.add('collapsed');
+    document.getElementById('collapseInfo').textContent = '﹀';
+  }
+}
+
+// ==================== 启动 ====================
+init();
+</script>
+</body>
+</html>
